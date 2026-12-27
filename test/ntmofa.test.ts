@@ -10,7 +10,7 @@ function card(id: string, title: string, venue: string) {
 const educationTitle = '「文字跑進作品裡了!」2026藝術教育展';
 const detail = `<div class="programDetailGroup"><div class="title_01">${educationTitle}</div></div>
   <p>參展藝術家：宋周妍&#12289;胡宮雪娜&#12289;胡啟仁</p><p>展覽地點︱國立臺灣美術館 B1 教育展示空間</p>
-  <!--相關系列活動START--><a onclick="viewDetail('60148');">藝術家工作坊</a>
+  <!--相關系列活動START--><a onclick="viewDetail('60148');">藝術家工作坊&mdash;&mdash;聊天會</a>
   <a onclick="viewDetail('60147');">策展導覽</a><!--相關系列活動END-->`;
 
 test('國美館限期展只收本館展區，保留藝術家與相關活動', async () => {
@@ -25,6 +25,7 @@ test('國美館限期展只收本館展區，保留藝術家與相關活動', as
   assert.equal(result.rows[0].art.exhibitionType, 'education');
   assert.equal(result.rows[0].art.floor, 'B1');
   assert.equal(result.rows[0].art.relatedEvents.length, 2);
+  assert.equal(result.rows[0].art.relatedEvents[0].title, '藝術家工作坊——聊天會');
   assert.deepEqual(result.records.map((record) => record.status), ['ready', 'ignored', 'ignored']);
 });
 

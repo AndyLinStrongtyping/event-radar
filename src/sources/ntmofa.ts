@@ -16,14 +16,14 @@ export type ArtExhibitionDraft = ExhibitionDraft & { art: {
 } };
 
 function decode(value: string): string {
-  return value.replace(/&(?:#(\d+)|#x([\da-f]+)|amp|quot|apos|nbsp|lt|gt|rsquo|lsquo|rdquo|ldquo);/gi, (entity, decimal, hex) => {
+  return value.replace(/&(?:#(\d+)|#x([\da-f]+)|amp|quot|apos|nbsp|lt|gt|rsquo|lsquo|rdquo|ldquo|mdash|ndash|hellip|middot);/gi, (entity, decimal, hex) => {
     if (decimal || hex) {
       const code = Number.parseInt(decimal || hex, hex ? 16 : 10);
       return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
     }
     const named: Record<string, string> = {
       '&amp;': '&', '&quot;': '"', '&apos;': "'", '&nbsp;': ' ', '&lt;': '<', '&gt;': '>',
-      '&rsquo;': '’', '&lsquo;': '‘', '&rdquo;': '”', '&ldquo;': '“',
+      '&rsquo;': '’', '&lsquo;': '‘', '&rdquo;': '”', '&ldquo;': '“', '&mdash;': '—', '&ndash;': '–', '&hellip;': '…', '&middot;': '·',
     };
     return named[entity.toLowerCase()] ?? entity;
   });
