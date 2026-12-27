@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 
-const [address, ...options] = process.argv.slice(2);
+const [address, ...given] = process.argv.slice(2);
+const canonicalRoot = given.find((option) => option.startsWith('--canonical='))?.slice(12);
+const options = given.filter((option) => !option.startsWith('--canonical='));
 if (!address || options.some((option) => !['--allow-local-http', '--expect-noindex'].includes(option))) {
-  throw new Error('用法：npm run smoke:deploy -- <HTTPS 網址> [--expect-noindex] [--allow-local-http]');
+  throw new Error('用法：npm run smoke:deploy -- <HTTPS 網址> [--canonical=<正式網址>] [--expect-noindex] [--allow-local-http]');
 }
 const base = new URL(address);
 const localHttp = base.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(base.hostname)
@@ -66,7 +68,7 @@ for (const [path, title] of [
   assert.match(page, new RegExp(`<title>${title}`), `${path} 缺少獨立頁面標題`);
   assert.match(page, /id="root"/, `${path} 缺少 React 掛載點`);
   assert.match(page, /<h1>[^<]+<\/h1>/, `${path} 初始 HTML 缺少主題說明`);
-  if (!localHttp) assert.ok(page.includes(`rel="canonical" href="${base.origin}${path}"`), `${path} canonical 錯誤`);
+  if (!localHttp) assert.ok(page.includes(`rel="canonical" href="${new URL(path.slice(1), canonicalRoot ?? base)}"`), `${path} canonical 錯誤`);
 }
 
 if (options.includes('--expect-noindex')) {
@@ -74,6 +76,8 @@ if (options.includes('--expect-noindex')) {
   assert.match(robots, /Allow: \/\n/, '預覽站 robots.txt 未允許爬蟲讀取 noindex');
   const sitemap = await fetch(new URL('/sitemap.xml', base), { redirect: 'error', signal: AbortSignal.timeout(15000) });
   assert.equal(sitemap.status, 404, '預覽站不應提供 sitemap');
+} else if (canonicalRoot) {
+  assert.equal((await fetch(new URL('/sitemap.xml', base))).status, 404, '網站地圖應由正式網址提供');
 } else if (!localHttp) {
   const robots = await (await get('/robots.txt', /text\/plain/)).text();
   assert.match(robots, /Allow: \/\n/, '公開站 robots.txt 未開放');

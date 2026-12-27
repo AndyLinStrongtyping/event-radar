@@ -4,7 +4,8 @@ import { spawn } from 'node:child_process';
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { rewriteForBase, snapshotIsUsable } from './pages-html.mjs';
+import { describeRoute } from '../web/trip.js';
+import { rewriteForBase, sitemapXml, snapshotIsUsable } from './pages-html.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = `${root}web/react-build/`;
@@ -16,8 +17,32 @@ await mkdir(`${out}guides`, { recursive: true });
 await mkdir(`${out}en/guides`, { recursive: true });
 const pages = ['photo-credits.html', 'privacy.html',
   ...(await readdir(`${root}web/guides`)).filter((name) => name.endsWith('.html')).flatMap((name) => [`guides/${name}`, `en/guides/${name}`])];
+const noindex = process.env.VITE_NOINDEX === 'true';
+const travel = JSON.parse(await readFile(`${root}data/travel.json`, 'utf8'));
+/** The airport route as plain HTML; visit-plan.js replaces it with the interactive planner. */
+function withStaticRoute(html, page) {
+  const lang = page.startsWith('en/') ? 'en' : 'zh';
+  const id = page.split('/').pop().replace('.html', '');
+  const route = describeRoute(travel, id, 'tpe', lang);
+  const name = travel.venues[id].name[lang];
+  const title = route.island ? (lang === 'en' ? `How to get to ${name}` : `怎麼去${name}`)
+    : lang === 'en' ? `From Taoyuan Airport to ${name}` : `桃園機場到${name}怎麼去`;
+  const body = route.island ? `<p>${route.island}</p>` : `<p>${route.label}：<strong>${route.total}</strong> ${route.more}</p><ol>${route.steps
+    .map((step) => `<li>${step.text} ${step.detail}</li>`).join('')}</ol>`;
+  const section = `<section class="trip-section" id="getting-there"><div class="trip-planner"><h2>${title}</h2>${lang === 'en' ? body.replace('：', ': ') : body}</div></section>`;
+  const placed = lang === 'en' ? html.replace(/<section class="trip-section" id="getting-there"[^>]*><\/section>/, () => section)
+    : html.replace('<div class="guide-next">', () => `${section}<div class="guide-next">`);
+  if (placed === html) throw new Error(`${page} 找不到交通區塊的位置`);
+  return placed;
+}
 for (const page of pages) {
-  await writeFile(`${out}${page}`, rewriteForBase(await readFile(`${root}web/${page}`, 'utf8'), base, canonical, page));
+  const guide = page.includes('guides/');
+  const html = await readFile(`${root}web/${page}`, 'utf8');
+  await writeFile(`${out}${page}`, rewriteForBase(guide ? withStaticRoute(html, page) : html, base, canonical, page, { noindex, translated: guide }));
+}
+if (canonical && !noindex) {
+  const themes = ['', 'explore/ocean/', 'explore/fossils/', 'explore/collections/'];
+  await writeFile(`${out}sitemap.xml`, sitemapXml([...themes, ...themes.map((path) => `en/${path}`), ...pages.filter((page) => page.includes('guides/'))], canonical));
 }
 await writeFile(`${out}styles.css`, (await readFile(`${root}web/styles.css`, 'utf8'))
   .replace(/url\((['"]?)\/(?!\/)/g, `url($1${base}`));

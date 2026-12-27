@@ -713,6 +713,14 @@
 - **限制**：館內英文標示未逐館核對；表演節目尚無英文；左鎮園區公車、墾丁快線等路段沒有已核對票價。
 - **驗證**：[`english-site.test.mjs`](../test/english-site.test.mjs)核對票價加總、中英票價一致、旅宿篩選與頁面對應；整合測試涵蓋新路徑。旅客情境見[試用紀錄](review-2026-12-27-foreign-visitor.md)。
 
+## ER-121｜搜尋引擎的正式網址改為 GitHub Pages
+
+- **問題**：2026-12-27 以 `site:` 查詢，Render 主站 0 頁被收錄。免費 Render 休眠時，平台對 `/robots.txt` 回覆 `Disallow: /`，10 月的 Search Console 也曾記錄遭 robots.txt 封鎖；11/21 起又停擺一個多月。
+- **決策**：Pages 移除 `noindex`，自行輸出 canonical、hreflang 與 `sitemap.xml`。Render 以 `CANONICAL_BASE_URL` 把 canonical 指向 Pages，並停止提供網站地圖，仍負責 API。未設定該變數時維持原行為。
+- **初始 HTML**：Pages 建置會修正 React 入口頁內供爬蟲使用的連結，先前它們缺少 `/event-radar/` 前綴；14 組導覽也預先寫入桃園機場路線文字，載入後由互動元件取代。
+- **取捨**：專案站無法控制網域根目錄的 `robots.txt`，網站地圖須由 Search Console 提交。收錄與排名由 Google 決定，這裡只排除技術阻礙。
+- **驗證**：[`pages-html.test.mjs`](../test/pages-html.test.mjs)與[`readiness.test.ts`](../test/readiness.test.ts)檢查標記與網站地圖。
+
 ## 後續更新方式（維護規則）
 
 ### 2026-10-26 文案補記（ER-108 延伸）
