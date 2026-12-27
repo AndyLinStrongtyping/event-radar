@@ -44,6 +44,9 @@ function failureAdvice(message: string | null, museum: string): string {
   if (/來源連線失敗|TIMEOUT|timeout|ECONN|ENOTFOUND/i.test(message ?? '')) {
     return `連不到館方網站，資料格式未必有問題。先用瀏覽器開館方頁；若開得了，請在臺灣網路的電腦執行 ${retry}（部分館方網站會讓海外雲端主機連線逾時）。`;
   }
+  if (/HTTP 40[13]|HTTP 429/.test(message ?? '')) {
+    return '館方網站拒絕了這次自動讀取，不是資料格式問題。不要改用其他身分或代理重試；請人工核對館方頁，或向館方詢問資料授權。';
+  }
   if (/quota|Connection terminated|資料庫/i.test(message ?? '')) return '資料庫無法使用。請先到 Neon 查看用量與狀態。';
   return `不是連線問題，可能是館方改版或資料異常。請核對館方頁與匯入規則，修正後再執行 ${retry}。`;
 }
