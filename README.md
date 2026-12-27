@@ -2,7 +2,7 @@
 
 **產品文件入口：**[產品需求規格（PRD）](docs/product-prd.md) → [最小可用版本與優先級](docs/product-mvp.md) → [使用者故事、使用案例與驗收條件](docs/product-stories.md) → [產品流程](docs/product-flows.md)。這套文件於 2026-10-25 依現況補建；[本輪審查](docs/review-2026-10-25-non-seo.md)的五項可靠性缺陷已本機修正。10/26新增14館各一筆的短篇圖鑑，待發布；三篇完整展品長文與閱讀事件仍屬規劃。
 
-Event Radar 將多個官方來源的展覽與節目資料轉成可追溯的查詢結果。核心工作是**來源資料轉換器、資料驗證、保守去重、異動偵測、待審隔離與來源健康追蹤**；不同領域保留各自的時間模型。[快速公開入口](https://andylinstrongtyping.github.io/event-radar/)由 GitHub Pages 提供介面與圖片，[主要網址／API](https://event-radar-preview.onrender.com/)則由 Render 連接 Neon。免費後端休眠時，快速入口仍會先顯示可操作介面，但展覽資料可能要等待後端喚醒。Search Console 以 Render 為 canonical；GA4 已收到本站測試造訪，尚無可宣稱的外部訪客或搜尋成效。
+Event Radar 將多個官方來源的展覽與節目資料轉成可追溯的查詢結果。核心工作是**來源資料轉換器、資料驗證、保守去重、異動偵測、待審隔離與來源健康追蹤**；不同領域保留各自的時間模型。[快速公開入口](https://andylinstrongtyping.github.io/event-radar/)由 GitHub Pages 提供介面與圖片，[主要網址／API](https://event-radar-preview.onrender.com/)則由 Render 連接 Neon。免費後端休眠時，快速入口仍會先顯示可操作介面，後端休眠或停用時改用標明時間的資料備份。Search Console 以 Render 為 canonical；GA4 已收到本站測試造訪，尚無可宣稱的外部訪客或搜尋成效。
 
 | 領域 | 現有能力 | 資料邊界 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Event Radar 將多個官方來源的展覽與節目資料轉成可追溯的查�
 
 原始產品核心是臺灣博物館的特展與期間限定展；後續為驗證不同時間模型，另開表演藝術與海洋節目專區。三種資料各有查詢端點，不把演出、每日活動或市集混入特展結果。所有頁面均提供官方入口供訪客出發前核對。
 
-目前是 **免費技術預覽**：GitHub Pages 靜態介面、Render 唯讀 API 與 Neon PostgreSQL 已公開運作，2026-10-19 跨來源瀏覽器驗收取得 11 間館所、25 筆未結束特展。科博館、故宮南院、海生館、科工館、國美館及歌劇院六個獨立工作於 [2026-10-20 首次真實週排程](docs/stage-2026-10-21-first-weekly-schedule.md)成功；故宮北院官方資料網址從雲端連線逾時，暫由本機工作站人工同步。**跨週穩定仍待第二次排程驗證**。現有 PostgreSQL 工作佇列只執行 `FETCH_SOURCE`，沒有多階段解析／通知工作。一般入館票價與購票入口是人工核對資料，不等於每檔展覽票價；免費篩選只認來源明確標示。見[部署紀錄](docs/deployment.md)、[ER-91／95／99](docs/technical-decisions.md)、[每週成效紀錄](docs/weekly-product-review.md)及[票務來源與維護](docs/ticketing.md)。
+目前是 **免費技術預覽**：GitHub Pages 靜態介面、Render 唯讀 API 與 Neon PostgreSQL 已公開運作，2026-10-19 跨來源瀏覽器驗收取得 11 間館所、25 筆未結束特展。科博館、故宮南院、海生館、科工館、國美館及歌劇院六個獨立工作於 [2026-10-20 首次真實週排程](docs/stage-2026-10-21-first-weekly-schedule.md)成功；故宮北院官方資料網址從雲端連線逾時，暫由本機工作站人工同步。2026-10-27 第二次排程同樣成功，11 月下旬起則有失敗週次，見[目前進度](STATUS.md)。現有 PostgreSQL 工作佇列只執行 `FETCH_SOURCE`，沒有多階段解析／通知工作。一般入館票價與購票入口是人工核對資料，不等於每檔展覽票價；免費篩選只認來源明確標示。見[部署紀錄](docs/deployment.md)、[ER-91／95／99](docs/technical-decisions.md)、[每週成效紀錄](docs/weekly-product-review.md)及[票務來源與維護](docs/ticketing.md)。
 
 ## 來源與展示範圍
 

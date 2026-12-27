@@ -5,10 +5,10 @@ import pg from 'pg';
 import { visitStatus, validVisitDate } from './visit-status.ts';
 import { sourceFreshness } from './source-freshness.ts';
 import { museumTickets, ticketingForExhibition } from './ticketing.ts';
-import { handleIdlePoolErrors } from './database-errors.ts';
+import { handleIdlePoolErrors, isDatabaseUnavailable, poolLimits } from './database-errors.ts';
 
 if (!process.env.DATABASE_URL) throw new Error('請先設定 DATABASE_URL');
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ...poolLimits });
 handleIdlePoolErrors(pool);
 const publicBaseUrl = process.env.PUBLIC_BASE_URL ? new URL(process.env.PUBLIC_BASE_URL) : null;
 if (publicBaseUrl && (publicBaseUrl.protocol !== 'https:' || publicBaseUrl.pathname !== '/'
@@ -24,7 +24,7 @@ function json(response: ServerResponse, status: number, body: unknown): void {
 function date(value: string | null, name: string): string | null {
   if (value === null) return null;
   const parsed = new Date(`${value}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '0001' || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
     throw new Error(`${name} 必須是有效的 YYYY-MM-DD`);
   }
   return value;
@@ -141,11 +141,18 @@ const server = createServer(async (request, response) => {
     // Allow the GitHub Pages application shell (and other public clients) to read it.
     response.setHeader('access-control-allow-origin', '*');
     if (!publicBaseUrl) response.setHeader('x-robots-tag', 'noindex');
-    if (request.method !== 'GET') {
-      json(response, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: '只支援 GET' } });
+    response.setHeader('x-content-type-options', 'nosniff');
+    response.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+    response.setHeader('content-security-policy', "frame-ancestors 'self'");
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      json(response, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: '只支援 GET 與 HEAD' } });
       return;
     }
-    const url = new URL(request.url ?? '/', 'http://localhost');
+    // Origin-form only: "//" would otherwise be read as a host name.
+    const url = new URL(`http://localhost${(request.url ?? '/').startsWith('/') ? request.url : '/'}`);
+    if ([url.pathname, ...url.searchParams.values()].some((value) => value.includes('\0') || /%00/.test(value))) {
+      throw new Error('參數無效');
+    }
     if (['/explore/ocean', '/explore/fossils', '/explore/collections'].includes(url.pathname)) {
       response.writeHead(308, { location: `${url.pathname}/${url.search}` });
       response.end();
@@ -201,6 +208,12 @@ response.end(
 );
 
       } else response.end(content);
+      return;
+    }
+    // Platform liveness probe. It must never query the database: frequent probes keep a
+    // scale-to-zero database awake and used up the free compute quota in November 2026.
+    if (url.pathname === '/live') {
+      json(response, 200, { status: 'ok' });
       return;
     }
     if (url.pathname === '/health') {
@@ -351,11 +364,11 @@ response.end(
       const museum = q.get('museum')?.trim() || null;
       const keyword = q.get('q')?.trim() || null;
       if ([city, museum, keyword].some((value) => value && value.length > 100)) throw new Error('搜尋文字太長');
-      const literalKeyword = keyword?.replace(/[#%_]/g, '#$&') ?? null;
+      const literalKeyword = keyword?.replaceAll('台', '臺').replace(/[#%_]/g, '#$&') ?? null;
       const includeSample = q.get('includeSample') === 'true';
       if (q.has('includeSample') && !['true', 'false'].includes(q.get('includeSample')!)) throw new Error('includeSample 參數無效');
       const where = `($1::text IS NULL OR m.city=$1) AND ($2::text IS NULL OR e.museum_id=$2)
-        AND ($3::text IS NULL OR e.title ILIKE '%' || $3 || '%' ESCAPE '#')
+        AND ($3::text IS NULL OR replace(concat_ws(' ',e.title,m.name,m.city),'台','臺') ILIKE '%' || $3 || '%' ESCAPE '#')
         AND ($4::date IS NULL OR e.end_date >= $4)
         AND ($5::date IS NULL OR e.start_date <= $5)
         AND ($6::boolean OR NOT e.is_sample) AND e.visible
@@ -378,7 +391,7 @@ response.end(
         total: total.rows[0].total, limit, offset });
       return;
     }
-    const match = url.pathname.match(/^\/exhibitions\/([0-9a-f-]{36})$/i);
+    const match = url.pathname.match(/^\/exhibitions\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i);
     if (match) {
       const includeSample = url.searchParams.get('includeSample') === 'true';
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric',
@@ -391,7 +404,7 @@ response.end(
       } else json(response, 200, withSearchStatus(result.rows[0], asOf));
       return;
     }
-    const changesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f-]{36})\/changes$/i);
+    const changesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/changes$/i);
     if (changesMatch) {
       const includeSample = url.searchParams.get('includeSample') === 'true';
       const exhibition = await pool.query('SELECT 1 FROM exhibitions WHERE id=$1 AND visible AND ($2::boolean OR NOT is_sample)',
@@ -406,7 +419,7 @@ response.end(
       json(response, 200, { items: changes.rows });
       return;
     }
-    const artChangesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f-]{36})\/art-changes$/i);
+    const artChangesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/art-changes$/i);
     if (artChangesMatch) {
       const includeSample = url.searchParams.get('includeSample') === 'true';
       const exhibition = await pool.query('SELECT 1 FROM exhibitions WHERE id=$1 AND visible AND ($2::boolean OR NOT is_sample)',
@@ -431,6 +444,10 @@ response.end(
       json(response, 404, { error: { code: 'NOT_FOUND', message: '找不到檔案' } });
     } else if (error instanceof Error && /必須是有效的|不可早於|參數無效|太長/.test(error.message)) {
       json(response, 400, { error: { code: 'BAD_REQUEST', message: error.message } });
+    } else if (isDatabaseUnavailable(error)) {
+      process.stderr.write('資料庫暫時無法連線；本次請求回覆 503。\n');
+      response.setHeader('retry-after', '60');
+      json(response, 503, { error: { code: 'NOT_READY', message: '展覽資料庫暫時無法連線，請稍後再試' } });
     } else {
       process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
       json(response, 500, { error: { code: 'INTERNAL_ERROR', message: '服務暫時無法處理請求' } });
@@ -438,17 +455,26 @@ response.end(
   }
 });
 
-try {
-  await pool.query('SELECT 1');
-  const port = Number(process.env.PORT ?? 3000);
-  const host = process.env.HOST ?? '127.0.0.1';
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT 無效');
-  if (host !== '127.0.0.1' && host !== '0.0.0.0') throw new Error('HOST 無效');
-  server.listen(port, host, () => {
-    process.stdout.write(`Event Radar listening on http://${host}:${port}\n`);
+const port = Number(process.env.PORT ?? 3000);
+const host = process.env.HOST ?? '127.0.0.1';
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT 無效');
+if (host !== '127.0.0.1' && host !== '0.0.0.0') throw new Error('HOST 無效');
+// Listen even when the database is down: guides and theme pages are static, and data routes
+// answer 503. Exiting here caused a restart loop until the host suspended the service.
+server.listen(port, host, () => {
+  process.stdout.write(`Event Radar listening on http://${host}:${port}\n`);
+  pool.query('SELECT 1').catch(() => {
+    process.stderr.write('Event Radar 目前無法連接資料庫；靜態頁可用，資料查詢會回覆 503。\n');
   });
-} catch {
-  process.stderr.write('Event Radar 無法連接資料庫，HTTP 服務未啟動\n');
-  await pool.end();
-  process.exitCode = 1;
+});
+
+let stopping = false;
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(signal, () => {
+    if (stopping) return;
+    stopping = true;
+    setTimeout(() => process.exit(0), 10_000).unref();
+    server.close(() => { void pool.end().finally(() => process.exit(0)); });
+    server.closeIdleConnections();
+  });
 }

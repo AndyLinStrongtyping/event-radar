@@ -15,6 +15,15 @@ maintenanceUrl.pathname = '/postgres';
 const testUrl = new URL(process.env.DATABASE_URL);
 testUrl.pathname = `/${testDbName}`;
 const maintenance = new pg.Pool({ connectionString: maintenanceUrl.href });
+// Relative dates: fixed ones silently expired on 2026-11-08 and broke CI without a code change.
+function taipeiDay(offset = 0) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric',
+    month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + offset * 86_400_000));
+}
+function rocDay(offset) {
+  const [year, month, day] = taipeiDay(offset).split('-');
+  return `${Number(year) - 1911}${month}${day}`;
+}
 const files = [];
 let testDb;
 let directory;
@@ -86,6 +95,7 @@ async function checkPublicApiContract(afterChecks) {
     }
     assert.equal(ready, true, '公開 API 應可啟動並連接測試資料庫');
     assert.deepEqual(await get('/health'), { status: 'ok', database: 'ok' });
+    assert.deepEqual(await get('/live'), { status: 'ok' });
 
     for (const asset of ['/react-assets/missing-review.js', '/react-assets/missing-review.css']) {
       const missing = await fetch(base + asset);
@@ -282,7 +292,7 @@ async function checkPublicApiContract(afterChecks) {
     assert.deepEqual(artChanges.items[0].oldValue, ['甲藝術家']);
     assert.deepEqual(artChanges.items[0].newValue, ['乙藝術家']);
 
-    const list = await get('/exhibitions?from=2026-01-01&to=2027-12-31&museum=chimei&limit=2');
+    const list = await get('/exhibitions?from=2026-01-01&to=2027-12-31&museum=chimei&status=all&asOf=2026-10-05&limit=2');
     assert.equal(typeof list.total, 'number');
     assert.equal(list.limit, 2);
     assert.equal(list.offset, 0);
@@ -291,7 +301,7 @@ async function checkPublicApiContract(afterChecks) {
     list.items.forEach(assertExhibition);
     assert.ok(list.items.every((item) => item.museumId === 'chimei' && !item.isSample));
 
-    const detail = await get(`/exhibitions/${list.items[0].id}`);
+    const detail = await get(`/exhibitions/${list.items[0].id}?asOf=2026-10-05`);
     assertExhibition(detail);
     assert.deepEqual(detail, list.items[0], '清單與詳情的 Exhibition 格式需一致');
     const noArtChanges = await get(`/exhibitions/${detail.id}/art-changes`);
@@ -663,7 +673,7 @@ async function main() {
 
   const seaSnapshot = await fixture('nmmba-snapshot.json', [
     { Source: 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=good',
-      '特展名稱': '海洋特展', '展出地點': '特展廳', 'app用開始時間': '1150618', 'app用結束時間': '1160301' },
+      '特展名稱': '海洋特展', '展出地點': '特展廳', 'app用開始時間': '1150618', 'app用結束時間': rocDay(60) },
     { Source: 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=review',
       '特展名稱': '缺結束日展覽', '展出地點': '特展廳', 'app用開始時間': '2023-12-15', 'app用結束時間': '' },
   ]);
@@ -703,7 +713,7 @@ async function main() {
   assert.equal(result.rows[0].count, 1);
   const approvedUrl = 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=only-review';
   execFileSync(process.execPath, ['--experimental-strip-types', 'src/approve-review.ts',
-    '--source', 'nmmba', '--key', approvedUrl, '--start', '2026-09-01', '--end', '2026-12-31',
+    '--source', 'nmmba', '--key', approvedUrl, '--start', taipeiDay(-60), '--end', taipeiDay(60),
     '--evidence', approvedUrl, '--reviewer', 'integration-test', '--note', '館方詳情頁已核對展期'],
   { cwd: project, env: seaEnv, encoding: 'utf8' });
   const correctedRun = JSON.parse(execFileSync(process.execPath,
@@ -726,9 +736,9 @@ async function main() {
   assert.equal(result.rows[0].visible, false, '來源變更時舊人工補正不得繼續公開');
   const northSnapshot = await fixture('npm-north-snapshot.json', [
     { sno: '04014505', link: 'https://www.npm.gov.tw/Articles.aspx?sno=04014505',
-      title: '故宮北院特展', time: '2026-05-09 ~ 2026-11-08', location: '北部院區　第一展覽館' },
+      title: '故宮北院特展', time: `${taipeiDay(-60)} ~ ${taipeiDay(60)}`, location: '北部院區　第一展覽館' },
     { sno: '04014534', link: 'https://www.npm.gov.tw/Articles.aspx?sno=04014534',
-      title: '故宮南院特展', time: '2026-05-09 ~ 2026-11-08', location: '南部院區' },
+      title: '故宮南院特展', time: `${taipeiDay(-60)} ~ ${taipeiDay(60)}`, location: '南部院區' },
     { sno: '04012832', link: 'https://www.npm.gov.tw/Articles.aspx?sno=04012832',
       title: '未有結束日的展示', time: '2021-12-24 ~ ', location: '北部院區' },
   ]);
@@ -748,8 +758,8 @@ async function main() {
   const northReviewArgs = ['--experimental-strip-types', 'src/ingest.ts', '--source', 'npm-north',
     '--snapshot', northReview];
   execFileSync(process.execPath, ['--experimental-strip-types', 'src/approve-review.ts',
-    '--source', 'npm-north', '--key', '04012832', '--start', '2026-09-01',
-    '--end', '2026-12-31', '--evidence', 'https://www.npm.gov.tw/Articles.aspx?sno=04012832',
+    '--source', 'npm-north', '--key', '04012832', '--start', taipeiDay(-60),
+    '--end', taipeiDay(60), '--evidence', 'https://www.npm.gov.tw/Articles.aspx?sno=04012832',
     '--reviewer', 'integration-test', '--note', '館方展期已人工核對'],
   { cwd: project, env: seaEnv, encoding: 'utf8' });
   execFileSync(process.execPath, northReviewArgs, { cwd: project, env: seaEnv, encoding: 'utf8' });
@@ -809,7 +819,7 @@ async function main() {
   const seaRegressionMixed = await fixture('nmmba-regression-mixed.json', [invalidFormerlyValid,
     { Source: 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=second-good',
       '特展名稱': '另一個海洋特展', '展出地點': '特展廳',
-      'app用開始時間': '1150701', 'app用結束時間': '1160401' },
+      'app用開始時間': '1150701', 'app用結束時間': rocDay(90) },
   ]);
   const mixedRun = JSON.parse(execFileSync(process.execPath,
     ['--experimental-strip-types', 'src/ingest.ts', '--source', 'nmmba', '--snapshot', seaRegressionMixed],
@@ -821,7 +831,7 @@ async function main() {
     '同批有其他有效展覽時，失效的舊展覽仍須下架');
   assert.equal(result.rows.find((row) => row.source_key.endsWith('second-good')).visible, true);
   const alternateFile = await fixture('nmmba-alternate.json', [{ museumId: 'nmmba', title: '海洋特展',
-    venue: '特展廳', startDate: '2026-06-18', endDate: '2027-03-01',
+    venue: '特展廳', startDate: '2026-06-18', endDate: taipeiDay(60),
     sourceUrl: invalidFormerlyValid.Source, isSample: false }]);
   execFileSync(process.execPath,
     ['--experimental-strip-types', 'src/ingest.ts', '--source', 'nmmba', '--provider', 'alternate', '--file', alternateFile],

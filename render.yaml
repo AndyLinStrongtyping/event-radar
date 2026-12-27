@@ -9,7 +9,8 @@ services:
     autoDeployTrigger: off
     buildCommand: npm ci --include=dev --ignore-scripts --no-audit --no-fund && npm run build:web && npm run migrate && node scripts/bootstrap-preview.mjs
     startCommand: npm run start:prod
-    healthCheckPath: /health
+    # /live does not touch PostgreSQL, so probes cannot use up the free Neon compute quota.
+    healthCheckPath: /live
     envVars:
       - key: HOST
         value: 0.0.0.0

@@ -3,6 +3,11 @@ name: 部署展館雷達快速前端
 on:
   push:
     branches: [main]
+  # Refresh the outage copy after each weekly sync, including partly failed ones.
+  workflow_run:
+    workflows: ['每週博物館特展同步']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -34,9 +39,15 @@ jobs:
           VITE_CANONICAL_URL: https://event-radar-preview.onrender.com/
           VITE_GA4_ID: G-HMD9YGX1X3
           VITE_NOINDEX: 'true'
+          VITE_SNAPSHOT: 'true'
         run: npm run build:web
-      - name: 複製公開圖片
-        run: cp -R web/assets web/react-build/assets
+      - name: 加入館所導覽、圖片與展覽資料備份
+        env:
+          VITE_BASE_PATH: /event-radar/
+          VITE_CANONICAL_URL: https://event-radar-preview.onrender.com/
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PREVIOUS_SNAPSHOT_URL: https://andylinstrongtyping.github.io/event-radar/snapshot.json
+        run: node scripts/build-pages.mjs
       - name: 設定 GitHub Pages
         uses: actions/configure-pages@v5
       - name: 上傳靜態網站

@@ -2,7 +2,7 @@
 
 2026-10-26本機修正（待部署）：場次因來源內容變更而失效的人工結論，及既有unknown，遇到僅預設scheduled的來源資料時維持unknown，重複匯入不解除待核對。明確來源狀態或人工重新核對才可更新。國美館單筆詳情失聯保留上次可用展覽，該次官方批次為deferred_partial，不推進完整官方成功時間；仍保留待審原因。回應欄位未變，見[修正紀錄](stage-2026-10-26-reliability-and-zuojhen.md)。
 
-關鍵字 `q` 是不區分大小寫的字面子字串搜尋；`%`、`_`、`#` 不作查詢語法。`GET /museums` 的 `lastSuccessAt` 是最後成功匯入時間（包含手動檔案／快照）；`lastOfficialSuccessAt` 是最後成功取得並匯入官方來源的時間。`dataStatus` 依後者與最近同步嘗試判斷，手動匯入不能刷新官方新鮮度。
+關鍵字 `q` 比對展名、館名與城市，「台」「臺」視為相同，是不區分大小寫的字面子字串搜尋；`%`、`_`、`#` 不作查詢語法。`GET /museums` 的 `lastSuccessAt` 是最後成功匯入時間（包含手動檔案／快照）；`lastOfficialSuccessAt` 是最後成功取得並匯入官方來源的時間。`dataStatus` 依後者與最近同步嘗試判斷，手動匯入不能刷新官方新鮮度。
 
 Base URL `http://127.0.0.1:3000`。日期格式 `YYYY-MM-DD`；錯誤格式 `{ "error": { "code": "...", "message": "..." } }`。[OpenAPI 3.0 規格](openapi.yaml)描述公開唯讀端點，可供文件工具匯入；`npm test` 會檢查語法、路由及引用。
 
@@ -10,6 +10,7 @@ Base URL `http://127.0.0.1:3000`。日期格式 `YYYY-MM-DD`；錯誤格式 `{ "
 
 | Method | Path | 說明 |
 | --- | --- | --- |
+| GET | `/live` | 只檢查程序存活，不查資料庫；供主機頻繁探測 |
 | GET | `/health` | 檢查服務與資料庫 |
 | GET | `/museums` | 博物館及來源狀態 |
 | GET | `/visit-status?museum=<id>&date=YYYY-MM-DD` | 指定日期的休館提醒與館方核對入口 |
@@ -31,7 +32,7 @@ Base URL `http://127.0.0.1:3000`。日期格式 `YYYY-MM-DD`；錯誤格式 `{ "
 
 `pendingReviewCount` 是該館目前 `source_records.status='review'` 的筆數，不等於當期特展數；可能含歷史資料、缺展期或無法核對的來源列。網站會提示此數量，但這些資料不進公開搜尋。`dataStatus=recent` 只表示近期曾成功取得官方來源，兩者可以同時成立。
 
-400：參數錯誤；404：找不到資源；500：伺服器錯誤。`/health` 在啟動後資料庫暫時不可查時回 503／`NOT_READY`；啟動當下若無法連線則不監聽。v0.1 不開放公開寫入 API，匯入由 CLI 執行。
+400：參數錯誤；404：找不到資源；500：伺服器錯誤。`/health` 在啟動後資料庫暫時不可查時回 503／`NOT_READY`；啟動當下無法連線時服務仍會監聽，靜態頁可用，資料端點回 503 並附 `Retry-After`。v0.1 不開放公開寫入 API，匯入由 CLI 執行。
 
 `GET /exhibitions/:id` 同樣預設隱藏模擬資料；開發時可加 `?includeSample=true` 查看。
 

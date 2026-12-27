@@ -100,6 +100,21 @@ paths:
                         dateText: { type: string }
                         type: { type: string, nullable: true }
                         sourceUrl: { type: string, format: uri }
+  /live:
+    get:
+      tags: [系統]
+      summary: 檢查服務程序存活（不查資料庫）
+      operationId: getLive
+      responses:
+        '200':
+          description: 程序可回應；不代表資料庫就緒
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
   /health:
     get:
       tags: [系統]
@@ -170,7 +185,7 @@ paths:
       parameters:
         - { name: city, in: query, schema: { type: string, maxLength: 100 } }
         - { name: museum, in: query, schema: { type: string, maxLength: 100 } }
-        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: q, in: query, description: 比對展名、館名與城市；台與臺視為相同, schema: { type: string, maxLength: 100 } }
         - { name: from, in: query, schema: { type: string, format: date } }
         - { name: to, in: query, schema: { type: string, format: date } }
         - { name: asOf, in: query, schema: { type: string, format: date } }

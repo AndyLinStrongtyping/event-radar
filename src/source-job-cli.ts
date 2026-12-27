@@ -16,7 +16,8 @@ async function runImport(job: SourceJob): Promise<{ succeeded: boolean; retryabl
   const started = Date.now();
   const result = await new Promise<{ code: number; error: string; timedOut: boolean }>((resolve) => {
     const child = spawn(process.execPath,
-      ['--experimental-strip-types', 'src/ingest.ts', '--source', job.museum_id, '--official'],
+      // Runtime warnings would otherwise bury the actual failure in the stored error.
+      ['--no-warnings', '--experimental-strip-types', 'src/ingest.ts', '--source', job.museum_id, '--official'],
       { cwd: new URL('..', import.meta.url), env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
     let error = '';
     let timedOut = false;
