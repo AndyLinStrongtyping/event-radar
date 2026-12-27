@@ -9,12 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
       - run: |
-          node scripts/update-hostels.mjs
+          curl -sS "https://andylinstrongtyping.github.io/event-radar/snapshot.json?x=$RANDOM" -o s.json
           echo BEGINB64
-          base64 -w 200 data/hostels.json
+          gzip -9c s.json | base64 -w 200
           echo ENDB64
