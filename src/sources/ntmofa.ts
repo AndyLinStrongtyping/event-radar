@@ -44,9 +44,7 @@ function sourceUrl(value: string): { url: string; id: string } | null {
 
 function explicitNames(html: string, labels: string[]): string[] {
   for (const label of labels) {
-    const match = html.match(new RegExp(`${label}\\s*[：:]\\s*([^<]{1,200})`));
-    if (!match) continue;
-    const names = decode(match[1]).split(/[、，,]/).map((name) => name.trim())
+    const names = (labelledValue(html, label) ?? '').split(/[、，,]/).map((name) => name.trim())
       .filter((name) => name.length > 0 && name.length <= 50);
     if (names.length > 0 && names.length <= 20) return [...new Set(names)];
   }
@@ -67,10 +65,47 @@ function relatedEvents(html: string): ArtRelatedEvent[] {
   return [...events.values()];
 }
 
-function areaFromDetail(html: string): string | null {
-  const content = plain(html.match(/<!-- 活動內容介紹START -->([\s\S]*?)<!-- 活動內容介紹END -->/)?.[1] ?? html);
-  const match = content.match(/展覽地點\s*[︱│|：:]\s*(國立臺灣美術館[^。]{0,100}?)(?=展覽介紹|活動信箱|主辦單位|$)/);
-  return match ? match[1].replace(/^國立臺灣美術館\s*/, '').trim() || null : null;
+/** Read one labelled line of the detail body, e.g. "展覽地點 | 102-107、202". Labels may be padded with &nbsp;. */
+function labelledValue(html: string, label: string): string | null {
+  const content = html.match(/<!-- 活動內容介紹START -->([\s\S]*?)<!-- 活動內容介紹END -->/)?.[1] ?? html;
+  const spaced = [...label].join('\\s*');
+  const lines = decode(content.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(?:br|\/p|\/div|\/li)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')).split('\n');
+  for (const line of lines) {
+    const value = line.match(new RegExp(`${spaced}\\s*[︱│|：:]\\s*(.+)$`))?.[1].replace(/\s+/g, ' ').trim();
+    if (value) return value.slice(0, 200);
+  }
+  return null;
+}
+
+const offSite = /國家攝影文化中心|國際機場|光州/;
+const namedArea = /展覽室|教育展示空間|美術街|水牛廳|時光天井|U[\s-]*108/i;
+// Gallery numbers count only as a whole list item, so an address such as "忠孝西路一段102號" cannot match.
+const galleryNumber = /(?:^|[、,，])\s*(?:10[1-8]|20[1-5]|30[1-4])(?:\s*[-–~]\s*\d{3})?\s*(?=$|[、,，])/;
+
+function onSiteArea(venue: string, html: string): string | null {
+  const detail = (labelledValue(html, '展覽地點') ?? '')
+    .split(/展覽介紹|活動信箱|主辦單位|。/)[0].trim();
+  if (offSite.test(venue) || (!venue && offSite.test(detail))) return null;
+  if (namedArea.test(venue)) return venue;
+  const local = detail.replace(/^國立臺灣美術館\s*/, '').trim();
+  if (detail.startsWith('國立臺灣美術館') || namedArea.test(detail) || galleryNumber.test(detail)) {
+    return venue || local || '國立臺灣美術館';
+  }
+  return null;
+}
+
+/** The list card can start at the registration date. Prefer an explicit exhibition period inside that range. */
+function exhibitionPeriod(html: string, listed: [string, string]): [string, string] {
+  const text = labelledValue(html, '展覽日期') ?? '';
+  const match = text.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})\s*[-–—~～至]\s*(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?!\d)/);
+  if (!match) return listed;
+  const iso = (at: number) => `${match[at]}-${match[at + 1].padStart(2, '0')}-${match[at + 2].padStart(2, '0')}`;
+  const detail: [string, string] = [iso(1), iso(4)];
+  if (detail[0] < listed[0] || detail[1] > listed[1]) {
+    throw new Error(`詳情展期 ${detail.join('～')} 超出官方清單 ${listed.join('～')}，待人工核對`);
+  }
+  return detail;
 }
 
 /** Only on-site, limited exhibitions enter the shared exhibition search. */
@@ -110,14 +145,13 @@ export async function classifyNtmofaPages(pages: string[], fetchDetail: (url: st
     try {
       const detailTitle = plain(html.match(/<div class="programDetailGroup">[\s\S]*?<div class="title_01">([\s\S]*?)<\/div>/)?.[1] ?? '');
       if (detailTitle.normalize('NFKC') !== title.normalize('NFKC')) throw new Error('詳情標題與官方清單不符');
-      const onSite = /展覽室|教育展示空間|美術街/.test(venue)
-        || /展覽地點\s*[︱│|：:]\s*國立臺灣美術館/.test(plain(html));
-      if (!onSite || /國家攝影文化中心|桃園國際機場|光州/.test(venue)) {
+      const venueArea = onSiteArea(venue, html);
+      if (!venueArea) {
         record.status = 'ignored'; record.reason = '無法確認在國美館臺中本館展出'; continue;
       }
-      const venueArea = venue || areaFromDetail(html);
+      const [startDate, endDate] = exhibitionPeriod(html, [dates[1], dates[2]]);
       const normalized = normalizeExhibition({ museumId: 'ntmofa', title,
-        sourceUrl: target.url, startDate: dates[1], endDate: dates[2],
+        sourceUrl: target.url, startDate, endDate,
         venue: venueArea, priceNote: null, summary: null, isSample: false }, 'ntmofa');
       const floor = venueArea?.match(/\b(B\d|\dF)\b/i)?.[1]?.toUpperCase() ?? null;
       rows.push({ ...normalized, art: {
