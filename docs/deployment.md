@@ -61,6 +61,7 @@ npm run build:web
 
 ## 故障與回復
 
+- Render 主機探測使用 `/live`，不查資料庫；`/health` 供人工與 smoke 確認資料庫。`/live` 正常但 `/health` 回 503 時，先查 Neon 用量與狀態。
 - `/health` 無法啟動：看 Render log、Node 版本、`DATABASE_URL` 是否已設及 Neon 連線權限。不要將完整連線字串貼到 log 或工單。
 - `/health` 正常但特展空白：查遠端資料庫是否完成匯入、待審數與來源最後成功時間；不要用本機資料誤認雲端已更新。
 - 圖片 404 或 JS/CSS 404：確認 build 成功，且照片與 `web/react-build` 靜態路由對應。網站的 React build 只在 build 階段產生，不在服務啟動時重建。
