@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { Performances } from './DomainProgrammes';
 import { appUrl, backendUrl } from './runtime-url';
+import { loadData, retryBackend, unavailableMessage } from './data-client';
+import { daysLeft, searchSnapshot } from './snapshot';
 import { trackExhibitionDetailOpen, trackExhibitionSearchCompleted, trackOfficialExhibitionClick } from './analytics';
 
 type Ticket = { label: string; price: string; note: string; infoUrl: string; purchaseUrl?: string | null; checkedOn: string };
@@ -34,6 +36,11 @@ const statusOptions = [
   { value: 'active', label: '未結束' }, { value: 'ongoing', label: '展出中' },
   { value: 'upcoming', label: '即將開始' }, { value: 'ended', label: '已結束' },
   { value: 'all', label: '全部展覽' },
+];
+const officialSites = [
+  { name: '故宮', url: 'https://www.npm.gov.tw/' }, { name: '科博館', url: 'https://www.nmns.edu.tw/' },
+  { name: '國美館', url: 'https://www.ntmofa.gov.tw/' }, { name: '奇美博物館', url: 'https://www.chimeimuseum.org/' },
+  { name: '科工館', url: 'https://www.nstm.gov.tw/' }, { name: '海生館', url: 'https://www.nmmba.gov.tw/' },
 ];
 const pageSize = 18;
 const guides = [
@@ -103,6 +110,28 @@ function searchParams(filters: Filters, offset = 0) {
   return params;
 }
 
+const emptyFilters: Filters = { q: '', city: '', museum: '', status: 'active', admission: 'all', asOf: '', includeSample: false };
+/** Filters live in the address so Back from a guide page, and shared links, keep the search. */
+function filtersFromAddress(): Filters {
+  const query = new URLSearchParams(location.search);
+  const status = query.get('status') ?? '';
+  const asOf = query.get('asOf') ?? '';
+  return { ...emptyFilters, q: (query.get('q') ?? '').slice(0, 100), museum: query.get('museum') ?? '',
+    city: cities.includes(query.get('city') ?? '') ? query.get('city')! : '',
+    status: statusOptions.some((option) => option.value === status) ? status : 'active',
+    admission: query.get('admission') === 'free' ? 'free' : 'all',
+    asOf: /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? asOf : '' };
+}
+function saveFiltersToAddress(filters: Filters) {
+  const query = new URLSearchParams(location.search);
+  for (const name of ['q', 'city', 'museum', 'status', 'admission', 'asOf'] as const) {
+    if (filters[name].trim() && filters[name] !== emptyFilters[name]) query.set(name, filters[name].trim());
+    else query.delete(name);
+  }
+  const text = query.toString();
+  history.replaceState(history.state, '', `${location.pathname}${text ? `?${text}` : ''}${location.hash}`);
+}
+
 function CompassIcon() {
   return <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="1.5"/><circle cx="32" cy="32" r="20" stroke="currentColor" opacity=".4"/><path d="m39 25-5 10-10 5 5-10 10-5Z" fill="currentColor"/><path d="M32 2v8M32 54v8M2 32h8M54 32h8" stroke="currentColor" strokeWidth="1.5"/></svg>;
 }
@@ -114,15 +143,17 @@ function ExcavationLoader() {
   </div>;
 }
 
-function ExhibitionCard({ item, number, museum, expanded, onToggle }: { item: Exhibition; number: number; museum?: Museum; expanded: boolean; onToggle: () => void }) {
+function ExhibitionCard({ item, number, museum, asOf, expanded, onToggle }: { item: Exhibition; asOf: string; number: number; museum?: Museum; expanded: boolean; onToggle: () => void }) {
   const url = officialUrl(item.sourceUrl);
   const special = item.ticketing?.exhibition;
   const general = item.ticketing?.generalAdmission;
   const admission = special?.price ?? (item.admissionStatus === 'free' ? '免費（以館方公告為準）' : item.priceNote || '尚未核對，請查展覽官方頁');
   const status = { ongoing: '展出中', upcoming: '即將開始', ended: '已結束' }[item.exhibitionStatus as 'ongoing' | 'upcoming' | 'ended'] ?? '展期待核對';
+  const left = daysLeft(item.startDate, item.endDate, asOf);
+  const ending = left === 1 ? '最後一天' : left !== null && left <= 14 ? `剩 ${left} 天` : '';
   return <article className={`exhibit-card${expanded ? ' is-open' : ''}${item.isSample ? ' is-sample' : ''}`}>
     <div className="exhibit-card-head"><span>DISCOVERY FILE / {String(number).padStart(3, '0')}</span><span className="stamp">{sourceLabel(item)}</span></div>
-    <div className="exhibit-card-body"><p className="exhibit-status"><span className="status-dot"/>{status}{item.admissionStatus === 'free' ? ' · 免費' : ''}</p>
+    <div className="exhibit-card-body"><p className="exhibit-status"><span className="status-dot"/>{status}{ending && <b className="ending-soon"> · {ending}</b>}{item.admissionStatus === 'free' ? ' · 免費' : ''}</p>
       <h3>{item.title}</h3><p className="exhibit-place">{item.museumName} <span>／</span> {item.city}</p>
       <div className="date-ribbon"><small>展覽日期</small><strong>{item.startDate} — {item.endDate}</strong></div>
       <p className="exhibit-summary">{item.summary || '前往官方頁面查看展覽介紹與參觀資訊。'}</p>
@@ -145,7 +176,8 @@ function App() {
   const returningToTop = useRef(false);
   const [museums, setMuseums] = useState<Museum[]>([]);
   const [museumError, setMuseumError] = useState('');
-  const [filters, setFilters] = useState<Filters>({ q: '', city: '', museum: '', status: 'active', admission: 'all', asOf: '', includeSample: false });
+  const [filters, setFilters] = useState<Filters>(filtersFromAddress);
+  const [snapshotAt, setSnapshotAt] = useState<string | null>(null);
   const [items, setItems] = useState<Exhibition[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -194,17 +226,17 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(backendUrl('/museums'), { signal: controller.signal }).then((response) => {
-      if (!response.ok) throw new Error('博物館清單暫時無法載入');
-      return response.json();
-    }).then((data: { items: Museum[] }) => {
+    loadData<{ items: Museum[] }>('/museums', controller.signal,
+      (snapshot) => snapshot.museums as { items: Museum[] }).then(({ data }) => {
+      setMuseumError('');
       setMuseums(data.items);
       const requested = new URLSearchParams(location.search).get('museum');
       const found = data.items.find((entry) => entry.id === requested && entry.sourceStatus !== 'planned');
-      if (found) setFilters((current) => ({ ...current, city: found.city, museum: found.id }));
+      setFilters((current) => (found ? { ...current, city: found.city, museum: found.id }
+        : current.museum ? { ...current, museum: '' } : current));
     }).catch((error: Error) => { if (error.name !== 'AbortError') setMuseumError(error.message); });
     fetch(backendUrl('/preview-status')).then((response) => response.ok ? response.json() : null).then((data) => setPreview(Boolean(data?.preview))).catch(() => {});
-    fetch(backendUrl('/chimei-activities.json'), { signal: controller.signal }).then((response) => {
+    fetch(appUrl('chimei-activities.json'), { signal: controller.signal }).then((response) => {
       if (!response.ok) throw new Error('奇美活動快照暫時無法載入');
       return response.json();
     }).then((data: ChimeiActivitySnapshot) => setChimeiActivities(data))
@@ -223,10 +255,12 @@ function App() {
     const delay = filters.q ? 220 : 0;
     timer = setTimeout(async () => {
       try {
-        const response = await fetch(backendUrl(`/exhibitions?${searchParams(filters)}`), { signal: controller.signal });
-        if (!response.ok) throw new Error('特展資料暫時無法載入');
-        const data: { items: Exhibition[]; total: number } = await response.json();
+        const params = searchParams(filters);
+        const { data, snapshotAt: copiedAt } = await loadData<{ items: Exhibition[]; total: number }>(
+          `/exhibitions?${params}`, controller.signal,
+          (snapshot) => searchSnapshot(snapshot.exhibitions, params, todayTaipei()) as { items: Exhibition[]; total: number });
         if (generation !== searchGeneration.current) return;
+        setSnapshotAt(copiedAt);
         setItems(data.items);
         setTotal(data.total);
         setExpandedId(null);
@@ -237,7 +271,7 @@ function App() {
         }
       } catch (error) {
         if (controller.signal.aborted || generation !== searchGeneration.current) return;
-        setSearchError(error instanceof Error ? error.message : '特展資料暫時無法載入');
+        setSearchError(error instanceof Error ? error.message : unavailableMessage);
         setLoading(false);
         searchIntent.current = false;
       }
@@ -251,15 +285,16 @@ function App() {
     setLoadingMore(true);
     setLoadMoreError('');
     try {
-      const response = await fetch(backendUrl(`/exhibitions?${searchParams(filters, items.length)}`));
-      if (!response.ok) throw new Error('後續展覽暫時無法載入');
-      const data: { items: Exhibition[]; total: number } = await response.json();
+      const params = searchParams(filters, items.length);
+      const { data } = await loadData<{ items: Exhibition[]; total: number }>(
+        `/exhibitions?${params}`, new AbortController().signal,
+        (snapshot) => searchSnapshot(snapshot.exhibitions, params, todayTaipei()) as { items: Exhibition[]; total: number });
       if (generation !== searchGeneration.current) return;
       setItems((current) => [...current, ...data.items]);
       setTotal(data.total);
     } catch (error) {
       if (generation !== searchGeneration.current) return;
-      setLoadMoreError(error instanceof Error ? error.message : '後續展覽暫時無法載入');
+      setLoadMoreError('後續展覽暫時無法載入');
     } finally {
       if (generation === searchGeneration.current) setLoadingMore(false);
     }
@@ -290,11 +325,12 @@ function App() {
   const ticketMuseums = museums.filter((museum) => museum.generalAdmission && (!ticketCity || museum.city === ticketCity));
   const ticketCities = [...new Set(museums.filter((museum) => museum.generalAdmission).map((museum) => museum.city))];
   const activitySnapshotOld = chimeiActivities && Date.now() - Date.parse(chimeiActivities.checkedAt) > 14 * 86400_000;
+  useEffect(() => { saveFiltersToAddress(filters); }, [filters]);
   const updateFilter = <K extends keyof Filters>(name: K, value: Filters[K]) => {
     searchIntent.current = true;
     setFilters((current) => ({ ...current, [name]: value }));
   };
-  const retrySearch = () => { searchIntent.current = true; setRefreshKey((value) => value + 1); };
+  const retrySearch = () => { searchIntent.current = true; retryBackend(); setRefreshKey((value) => value + 1); };
 
   return <>
     <a className="skip-link" href="#results">跳到展覽結果</a>
@@ -315,32 +351,33 @@ function App() {
 
       <section className="discover-intro" aria-labelledby="discover-title"><div className="section-kicker"><span>01</span> START WITH A CLUE</div><div className="intro-heading"><h2 id="discover-title">每座博物館，<em>都是一處新現場。</em></h2><p>從古文明、遠古生命到海洋深處，先選一條線索，再走進自己的探索路線。照片是展品或場館現場紀錄；詳細展覽與開放資訊請以館方為準。</p></div><div className="story-grid"><a className="story-card" href={appUrl('?museum=chimei#explore-title')}><div className="story-image"><img src={appUrl('/assets/egypt-writing-user.jpg')} alt="古埃及文字展示品" loading="lazy"/></div><div className="story-content"><span>CLUE 01 / ANCIENT WORLDS</span><h3>文字與古文明</h3><p>自攝古文明展品作為探索主題示意；點入查看奇美相關展覽，照片並非奇美館藏介紹。</p><b>探索奇美相關展覽 ↗</b></div></a><a className="story-card" href={appUrl('explore/fossils/')}><div className="story-image"><img src={appUrl('/assets/nmns-dinosaur-user.jpg')} alt="科博館展櫃內的恐龍骨骼，作為化石主題示意" loading="lazy"/></div><div className="story-content"><span>CLUE 02 / DEEP TIME</span><h3>化石與遠古生命</h3><p>從澎湖與左鎮兩座化石館開始，沿地層讀古生物的線索。</p><b>進入化石探勘 ↗</b></div></a><a className="story-card sea-story" href={appUrl('explore/ocean/')}><div className="story-image"><img src={appUrl('/assets/nmmba-kelp-commons.jpg')} alt="國立海洋生物博物館世界水域館的海藻森林展示缸" loading="lazy"/></div><div className="story-content"><span>CLUE 03 / OCEAN DEPTHS</span><h3>深海與海洋生物</h3><p>沿著海藻森林下潛，認識海生館與沖繩美麗海的真實展區、特色生物與水下觀察。</p><b>進入深海探勘 ↘</b></div></a></div></section>
 
-      <section className="explore-section" aria-labelledby="explore-title"><div className="section-kicker light"><span>02</span> THE EXHIBITION ARCHIVE</div><div className="explore-heading"><div><h2 id="explore-title">近期展覽與特展</h2><p>輸入展覽名稱，或用城市、館所與展覽狀態篩選。</p></div><div className="explore-emblem" aria-hidden="true"><CompassIcon/></div></div>
+      <section className="explore-section" aria-labelledby="explore-title"><div className="section-kicker light"><span>02</span> THE EXHIBITION ARCHIVE</div><div className="explore-heading"><div><h2 id="explore-title">近期展覽與特展</h2><p>輸入展名、館所或城市，或用下方條件篩選。</p></div><div className="explore-emblem" aria-hidden="true"><CompassIcon/></div></div>
         {preview && <p className="preview-note" role="status">本機展示快照：展覽資料並非即時同步，模擬資料需主動勾選才顯示。</p>}
-        <div className="search-panel" role="search" aria-label="搜尋特展"><div className="search-top"><label className="search-keyword"><span>01 / 搜尋展覽名稱</span><input type="search" value={filters.q} onChange={(event) => updateFilter('q', event.target.value)} placeholder="搜尋展覽名稱，例如：法老" autoComplete="off"/></label><label><span>02 / 選擇城市</span><select value={filters.city} onChange={(event) => { searchIntent.current = true; setFilters((current) => ({ ...current, city: event.target.value, museum: '' })); }}><option value="">全臺灣</option>{cities.map((city) => <option key={city} value={city}>{city}</option>)}</select></label><label><span>03 / 指定館所</span><select value={filters.museum} onChange={(event) => updateFilter('museum', event.target.value)}><option value="">{filters.city ? '該地區所有博物館' : '所有博物館'}</option>{museumOptions.map((museum) => <option key={museum.id} value={museum.id}>{museum.name}</option>)}</select></label></div><div className="search-bottom"><div className="status-tabs" role="group" aria-label="展覽狀態">{statusOptions.map((option) => <button key={option.value} type="button" className={filters.status === option.value ? 'active' : ''} aria-pressed={filters.status === option.value} onClick={() => updateFilter('status', option.value)}>{option.label}</button>)}</div><button type="button" className="refresh-button" onClick={retrySearch}>重新查詢 ↗</button></div><div className="advanced-filters"><label>入場資訊<select value={filters.admission} onChange={(event) => updateFilter('admission', event.target.value)}><option value="all">不限票價</option><option value="free">明確標示免費</option></select></label><label>查詢基準日<input type="date" value={filters.asOf} onChange={(event) => updateFilter('asOf', event.target.value)} aria-label="以此日期判斷展覽狀態"/></label><label className="sample-check"><input type="checkbox" checked={filters.includeSample} onChange={(event) => updateFilter('includeSample', event.target.checked)}/> 顯示測試資料</label></div></div>
-        <p className="search-note">狀態依展期與查詢基準日計算；「免費」只收錄明確標示免費的資料。未提供票價不推斷為免費。</p>
-        <div className="status-panels"><aside className={`status-panel${selectedMuseum && (selectedMuseum.dataStatus !== 'recent' || selectedMuseum.coverageStatus === 'deferred_partial' || selectedMuseum.pendingReviewCount > 0) ? ' caution' : ''}`} aria-live="polite"><span>資料來源狀態</span><strong>{selectedMuseum ? selectedMuseum.name : '各館資料更新方式不同'}</strong><p>{selectedMuseum ? sourceMessage(selectedMuseum) : '選擇一間博物館，查看最後成功匯入與官方同步狀態。參觀前請開啟展覽的官方連結核對。'}</p>{officialUrl(selectedMuseum?.homepageUrl) && <a href={selectedMuseum!.homepageUrl} target="_blank" rel="noopener noreferrer">查看館方網站 ↗</a>}</aside><aside className={`status-panel visit ${visit?.status || ''}`} aria-live="polite"><span>出發前確認</span><strong>{visitLoading ? '正在核對開館資訊' : visitError ? '開館資訊暫時無法核對' : !selectedMuseum ? '平常開放時間已整理' : visit?.status === 'closed' ? '休館提醒' : visit?.status === 'open' ? '館方行事曆顯示開館' : '請向館方確認'}</strong><p>{visitLoading ? '正在讀取館方資料…' : visitError ? '請查看館方最新公告後再出發。' : visit?.message || '已收錄館所的平常時間可查本站導覽；其他館所及特殊日請以館方公告為準。'}</p>{selectedMuseum && <div className="status-links"><a href={guides.some((guide) => guide.id === selectedMuseum.id) ? backendUrl(`/guides/${encodeURIComponent(selectedMuseum.id)}.html`) : selectedMuseum.homepageUrl}>查看參觀資訊 ↗</a>{officialUrl(visit?.sourceUrl) && <a href={visit!.sourceUrl} target="_blank" rel="noopener noreferrer">館方開放資訊 ↗</a>}{officialUrl(visit?.newsUrl) && <a href={visit!.newsUrl || ''} target="_blank" rel="noopener noreferrer">館方最新消息 ↗</a>}</div>}</aside></div>
+        <div className="search-panel" role="search" aria-label="搜尋特展"><div className="search-top"><label className="search-keyword"><span>01 / 展名、館所或城市</span><input type="search" value={filters.q} onChange={(event) => updateFilter('q', event.target.value)} placeholder="例如：法老、奇美、臺中" autoComplete="off"/></label><label><span>02 / 選擇城市</span><select value={filters.city} onChange={(event) => { searchIntent.current = true; setFilters((current) => ({ ...current, city: event.target.value, museum: '' })); }}><option value="">全臺灣</option>{cities.map((city) => <option key={city} value={city}>{city}</option>)}</select></label><label><span>03 / 指定館所</span><select value={filters.museum} onChange={(event) => updateFilter('museum', event.target.value)}><option value="">{filters.city ? '該地區所有博物館' : '所有博物館'}</option>{museumOptions.map((museum) => <option key={museum.id} value={museum.id}>{museum.name}</option>)}</select></label></div><div className="search-bottom"><div className="status-tabs" role="group" aria-label="展覽狀態">{statusOptions.map((option) => <button key={option.value} type="button" className={filters.status === option.value ? 'active' : ''} aria-pressed={filters.status === option.value} onClick={() => updateFilter('status', option.value)}>{option.label}</button>)}</div><button type="button" className="refresh-button" onClick={retrySearch}>重新查詢 ↗</button></div><div className="advanced-filters"><label>入場資訊<select value={filters.admission} onChange={(event) => updateFilter('admission', event.target.value)}><option value="all">不限票價</option><option value="free">明確標示免費</option></select></label><label>想去的日期<input type="date" value={filters.asOf} onChange={(event) => updateFilter('asOf', event.target.value)} aria-label="以此日期判斷展覽狀態"/></label><label className="sample-check"><input type="checkbox" checked={filters.includeSample} onChange={(event) => updateFilter('includeSample', event.target.checked)}/> 顯示測試資料</label></div></div>
+        <p className="search-note">狀態依展期與你選的日期計算；「免費」只收錄明確標示免費的資料。未提供票價不推斷為免費。</p>
+        <div className="status-panels"><aside className={`status-panel${selectedMuseum && (selectedMuseum.dataStatus !== 'recent' || selectedMuseum.coverageStatus === 'deferred_partial' || selectedMuseum.pendingReviewCount > 0) ? ' caution' : ''}`} aria-live="polite"><span>資料來源狀態</span><strong>{selectedMuseum ? selectedMuseum.name : '各館資料更新方式不同'}</strong><p>{selectedMuseum ? sourceMessage(selectedMuseum) : '選擇一間博物館，查看最後成功匯入與官方同步狀態。參觀前請開啟展覽的官方連結核對。'}</p>{officialUrl(selectedMuseum?.homepageUrl) && <a href={selectedMuseum!.homepageUrl} target="_blank" rel="noopener noreferrer">查看館方網站 ↗</a>}</aside><aside className={`status-panel visit ${visit?.status || ''}`} aria-live="polite"><span>出發前確認</span><strong>{visitLoading ? '正在核對開館資訊' : visitError ? '開館資訊暫時無法核對' : !selectedMuseum ? '平常開放時間已整理' : visit?.status === 'closed' ? '休館提醒' : visit?.status === 'open' ? '館方行事曆顯示開館' : '請向館方確認'}</strong><p>{visitLoading ? '正在讀取館方資料…' : visitError ? '請查看館方最新公告後再出發。' : visit?.message || '已收錄館所的平常時間可查本站導覽；其他館所及特殊日請以館方公告為準。'}</p>{selectedMuseum && <div className="status-links"><a href={guides.some((guide) => guide.id === selectedMuseum.id) ? appUrl(`guides/${encodeURIComponent(selectedMuseum.id)}.html`) : selectedMuseum.homepageUrl}>查看參觀資訊 ↗</a>{officialUrl(visit?.sourceUrl) && <a href={visit!.sourceUrl} target="_blank" rel="noopener noreferrer">館方開放資訊 ↗</a>}{officialUrl(visit?.newsUrl) && <a href={visit!.newsUrl || ''} target="_blank" rel="noopener noreferrer">館方最新消息 ↗</a>}</div>}</aside></div>
+        {snapshotAt && <p className="preview-note" role="status"><strong>即時查詢暫停中，以下是 {formatTaipei(snapshotAt)} 的資料備份。</strong>展期可能已有異動，出發前請開啟館方原頁確認。</p>}
         <div className="results-heading" id="results">
-          <div><span>UNEARTHED RECORDS</span><h3>{loading || demoLoading ? '正在發掘檔案…' : searchError || museumError || `找到 ${total} 場特展`}</h3></div>
+          <div><span>UNEARTHED RECORDS</span><h3>{loading || demoLoading ? '正在發掘檔案…' : searchError ? '展覽資料暫時無法提供' : `找到 ${total} 場特展`}</h3></div>
           <div className="results-tools"><p>每筆展覽皆附館方或資料來源連結</p><button type="button" onClick={replayDig} disabled={demoLoading} aria-label="觀看文物發掘動畫">{demoLoading ? '發掘中…' : '觀看發掘動畫 ↻'}</button></div>
         </div>
         <div className="results-region" aria-busy={loading || demoLoading}>
-          {loading || demoLoading ? <><ExcavationLoader/>{loading && slowLoading && <p role="status">展覽資料仍在連線，伺服器可能正在啟動。你可先瀏覽館所圖鑑；若持續沒有結果，請按「重新查詢」。</p>}</> : searchError || museumError ? <div className="empty-state"><strong>線索暫時中斷</strong><p>{searchError || museumError}</p><button type="button" onClick={retrySearch}>再試一次</button></div> : items.length ? <>
-            <div className="exhibit-grid">{items.map((item, index) => <ExhibitionCard key={item.id} item={item} number={index + 1} museum={availableMuseums.find((entry) => entry.id === item.museumId)} expanded={expandedId === item.id} onToggle={() => { if (expandedId !== item.id) trackExhibitionDetailOpen(item); setExpandedId(expandedId === item.id ? null : item.id); }}/>)}</div>
+          {loading || demoLoading ? <><ExcavationLoader/>{loading && slowLoading && <p role="status">展覽資料仍在連線，伺服器可能正在啟動。你可先瀏覽館所圖鑑；若持續沒有結果，請按「重新查詢」。</p>}</> : searchError ? <div className="empty-state"><strong>線索暫時中斷</strong><p>{searchError}</p><p className="official-fallback">{officialSites.map((site) => <a key={site.url} href={site.url} target="_blank" rel="noopener noreferrer">{site.name} ↗</a>)}</p><button type="button" onClick={retrySearch}>再試一次</button></div> : items.length ? <>
+            <div className="exhibit-grid">{items.map((item, index) => <ExhibitionCard key={item.id} item={item} number={index + 1} asOf={filters.asOf || todayTaipei()} museum={availableMuseums.find((entry) => entry.id === item.museumId)} expanded={expandedId === item.id} onToggle={() => { if (expandedId !== item.id) trackExhibitionDetailOpen(item); setExpandedId(expandedId === item.id ? null : item.id); }}/>)}</div>
             <div className="more-results"><span>目前顯示 {items.length} / {total} 筆展覽</span>{items.length < total && <button type="button" onClick={loadMore} disabled={loadingMore}>{loadingMore ? '正在繼續發掘…' : '載入更多展覽 ↓'}</button>}{loadMoreError && <p role="alert">{loadMoreError}，請再試一次。</p>}</div>
-          </> : <div className="empty-state"><div className="empty-symbol" aria-hidden="true">⌕</div><strong>本站目前沒有符合條件的已收錄特展</strong><p>{filters.admission === 'free' ? '免費篩選只包含館方明確標示免費的特展；取消票價條件可以查看更多展覽。' : '試試其他城市、展覽狀態或入場條件；這不代表館方沒有其他展覽。'}</p>{filters.museum === 'chimei' && <p><a href="https://www.chimeimuseum.org/exhibition-event" target="_blank" rel="noopener noreferrer">查看奇美官方展覽與活動 ↗</a></p>}<button type="button" onClick={() => { searchIntent.current = true; setFilters({ q: '', city: '', museum: '', status: 'active', admission: 'all', asOf: '', includeSample: false }); }}>清除篩選</button></div>}
+          </> : <div className="empty-state"><div className="empty-symbol" aria-hidden="true">⌕</div><strong>本站目前沒有符合條件的已收錄特展</strong><p>{filters.admission === 'free' ? '免費篩選只包含館方明確標示免費的特展；取消票價條件可以查看更多展覽。' : `${filters.q ? '可縮短關鍵字，或清空關鍵字改用城市、館所選單；' : '試試其他城市、展覽狀態或入場條件；'}這不代表館方沒有其他展覽。`}</p>{filters.museum === 'chimei' && <p><a href="https://www.chimeimuseum.org/exhibition-event" target="_blank" rel="noopener noreferrer">查看奇美官方展覽與活動 ↗</a></p>}<button type="button" onClick={() => { searchIntent.current = true; setFilters(emptyFilters); }}>清除篩選</button></div>}
         </div>
       </section>
 
-      <section className="guides-section" id="guides" aria-labelledby="guides-title"><div className="section-kicker"><span>03</span> MUSEUM FIELD NOTES</div><div className="intro-heading"><h2 id="guides-title">館所圖鑑，<em>從這裡展開。</em></h2><p>臺灣博物館、美術館與表演場館，延伸到沖繩海洋與澎湖、左鎮化石館。例行時間為人工核對，特殊日子出發前仍須看館方公告；沖繩與兩座化石館目前只提供靜態導覽，不列入特展搜尋。</p></div><a className="atlas-home-link" href={appUrl('explore/collections/')}>開啟館藏與展品圖鑑 · 每館一個觀察入口 ↗</a><div className="guide-grid">{guides.map((guide, index) => <a className="guide-card" key={guide.id} href={backendUrl(`/guides/${guide.id}.html`)}><div className="guide-image"><img src={appUrl(guide.image)} alt={guide.alt} loading="lazy"/></div><div className="guide-card-copy"><span>FIELD GUIDE {String(index + 1).padStart(2, '0')} / {guide.city}</span><h3>{guide.name}</h3><p>{guide.line}</p><div><b>{guide.tag}</b><strong aria-hidden="true">↗</strong></div></div></a>)}</div><p className="guide-photo-note">照片包含館舍外觀、相關化石示例與過往展場紀錄，並非當期展件清單。<a href={backendUrl('/photo-credits.html')}>查看照片來源與授權 ↗</a></p></section>
+      <section className="guides-section" id="guides" aria-labelledby="guides-title"><div className="section-kicker"><span>03</span> MUSEUM FIELD NOTES</div><div className="intro-heading"><h2 id="guides-title">館所圖鑑，<em>從這裡展開。</em></h2><p>臺灣博物館、美術館與表演場館，延伸到沖繩海洋與澎湖、左鎮化石館。例行時間為人工核對，特殊日子出發前仍須看館方公告；沖繩與兩座化石館目前只提供靜態導覽，不列入特展搜尋。</p></div><a className="atlas-home-link" href={appUrl('explore/collections/')}>開啟館藏與展品圖鑑 · 每館一個觀察入口 ↗</a><div className="guide-grid">{guides.map((guide, index) => <a className="guide-card" key={guide.id} href={appUrl(`guides/${guide.id}.html`)}><div className="guide-image"><img src={appUrl(guide.image)} alt={guide.alt} loading="lazy"/></div><div className="guide-card-copy"><span>FIELD GUIDE {String(index + 1).padStart(2, '0')} / {guide.city}</span><h3>{guide.name}</h3><p>{guide.line}</p><div><b>{guide.tag}</b><strong aria-hidden="true">↗</strong></div></div></a>)}</div><p className="guide-photo-note">照片包含館舍外觀、相關化石示例與過往展場紀錄，並非當期展件清單。<a href={appUrl('photo-credits.html')}>查看照片來源與授權 ↗</a></p></section>
 
-      <section className="tickets-section" id="tickets" aria-labelledby="tickets-title"><div className="section-kicker"><span>04</span> PLAN YOUR VISIT</div><div className="intro-heading"><h2 id="tickets-title">出發前，<em>先核對票務。</em></h2><p>以下為一般入館或常設展票價，不等於每檔特展門票。優惠、預約與售票狀態以館方頁面為準。</p></div><div className="ticket-city-tabs" role="group" aria-label="依城市查看票務"><button type="button" className={!ticketCity ? 'active' : ''} aria-pressed={!ticketCity} onClick={() => setTicketCity('')}>全部館所</button>{ticketCities.map((city) => <button type="button" key={city} className={ticketCity === city ? 'active' : ''} aria-pressed={ticketCity === city} onClick={() => setTicketCity(city)}>{city}</button>)}</div><div className="ticket-grid">{ticketMuseums.map((museum) => { const ticket = museum.generalAdmission!; return <article className="ticket-card" key={museum.id}><span>{museum.city} / {ticket.label}</span><h3>{museum.name}</h3><strong>{ticket.price}</strong><p>{ticket.note}</p><div className="ticket-card-links"><a href={officialUrl(ticket.infoUrl) || '#tickets'} target="_blank" rel="noopener noreferrer">官方票價 ↗</a>{officialUrl(ticket.purchaseUrl) ? <a href={ticket.purchaseUrl || ''} target="_blank" rel="noopener noreferrer">購票入口 ↗</a> : <small>依館方說明購票</small>}</div><small>最後人工核對：{ticket.checkedOn}</small></article>; })}</div></section>
+      <section className="tickets-section" id="tickets" aria-labelledby="tickets-title"><div className="section-kicker"><span>04</span> PLAN YOUR VISIT</div><div className="intro-heading"><h2 id="tickets-title">出發前，<em>先核對票務。</em></h2><p>以下為一般入館或常設展票價，不等於每檔特展門票。優惠、預約與售票狀態以館方頁面為準。</p></div><div className="ticket-city-tabs" role="group" aria-label="依城市查看票務"><button type="button" className={!ticketCity ? 'active' : ''} aria-pressed={!ticketCity} onClick={() => setTicketCity('')}>全部館所</button>{ticketCities.map((city) => <button type="button" key={city} className={ticketCity === city ? 'active' : ''} aria-pressed={ticketCity === city} onClick={() => setTicketCity(city)}>{city}</button>)}</div>{!ticketMuseums.length && <p className="ticket-unavailable">{museumError ? '票務資料暫時無法載入，請從上方館所導覽查看平常票價，並以館方公告為準。' : '正在讀取票務資料…'}</p>}<div className="ticket-grid">{ticketMuseums.map((museum) => { const ticket = museum.generalAdmission!; return <article className="ticket-card" key={museum.id}><span>{museum.city} / {ticket.label}</span><h3>{museum.name}</h3><strong>{ticket.price}</strong><p>{ticket.note}</p><div className="ticket-card-links"><a href={officialUrl(ticket.infoUrl) || '#tickets'} target="_blank" rel="noopener noreferrer">官方票價 ↗</a>{officialUrl(ticket.purchaseUrl) ? <a href={ticket.purchaseUrl || ''} target="_blank" rel="noopener noreferrer">購票入口 ↗</a> : <small>依館方說明購票</small>}</div><small>最後人工核對：{ticket.checkedOn}</small></article>; })}</div></section>
       <section className="activities-section" id="activities" aria-labelledby="activities-title"><div className="section-kicker"><span>05</span> CHIMEI EVENTS & PROGRAMMES</div><div className="intro-heading"><h2 id="activities-title">奇美活動，<em>不只有限期特展。</em></h2><p>工作坊、音樂節、VR 與實境遊戲屬於活動／節目，和上方特展搜尋分開。以下是一次館方清單快照，非即時場次或售票狀態。</p></div>
         <p className="activity-source">{chimeiActivities ? `館方清單核對：${formatTaipei(chimeiActivities.checkedAt) || chimeiActivities.checkedAt}；共 ${chimeiActivities.items.length} 筆。` : activityError ? '活動快照暫時無法載入。' : '正在開啟活動檔案…'} {activitySnapshotOld && <strong>快照已超過 14 天，可能有異動。</strong>}出發或購票前，請逐筆開啟<a href="https://www.chimeimuseum.org/exhibition-event" target="_blank" rel="noopener noreferrer">奇美官方活動頁 ↗</a>確認日期與名額。</p>
         {chimeiActivities && <div className="activity-grid">{chimeiActivities.items.map((item) => <article className="activity-card" key={item.id}><span>{item.type || '活動與節目'} · 奇美博物館</span><h3>{item.title}</h3><p className="activity-date">{item.dateText}</p><a href={officialUrl(item.sourceUrl) || chimeiActivities.sourceUrl} target="_blank" rel="noopener noreferrer">查看館方活動詳情 ↗</a></article>)}</div>}
       </section>
       <Performances/>
-    </main><footer className="site-footer"><div><span className="footer-brand">✧ 展館雷達</span><p>沿著真實資料，繼續探索未知。</p></div><p>資訊取自各博物館與政府公開資料；展期、票價、休館與入場規定，以館方公告為準。<a href={backendUrl('/privacy.html')}>網站流量與隱私說明</a></p><a href="#hero-title">回到頂端 ↑</a></footer>
+    </main><footer className="site-footer"><div><span className="footer-brand">✧ 展館雷達</span><p>沿著真實資料，繼續探索未知。</p></div><p>資訊取自各博物館與政府公開資料；展期、票價、休館與入場規定，以館方公告為準。<a href={appUrl('privacy.html')}>網站流量與隱私說明</a></p><a href="#hero-title">回到頂端 ↑</a></footer>
     <button className="back-to-top" type="button" hidden={!showBackToTop} aria-label="回到頂部" title="回到頂部"
       onClick={() => {
         returningToTop.current = true;

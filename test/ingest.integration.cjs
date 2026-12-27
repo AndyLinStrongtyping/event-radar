@@ -95,6 +95,7 @@ async function checkPublicApiContract(afterChecks) {
     }
     assert.equal(ready, true, '公開 API 應可啟動並連接測試資料庫');
     assert.deepEqual(await get('/health'), { status: 'ok', database: 'ok' });
+    assert.deepEqual(await get('/live'), { status: 'ok' });
 
     for (const asset of ['/react-assets/missing-review.js', '/react-assets/missing-review.css']) {
       const missing = await fetch(base + asset);

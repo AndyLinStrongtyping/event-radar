@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { DeepSeaExpedition } from './DomainProgrammes';
 import { FossilExpedition } from './FossilExpedition';
 import { CollectionAtlas } from './CollectionAtlas';
-import { appUrl, backendUrl } from './runtime-url';
+import { appUrl } from './runtime-url';
 import './styles.css';
 
 const theme = document.body.dataset.theme;
@@ -32,7 +32,7 @@ function ThemePage({ kind }: { kind: 'ocean' | 'fossils' | 'collections' }) {
       {collections ? <CollectionAtlas/> : ocean ? <DeepSeaExpedition/> : <FossilExpedition/>}
       <nav className="theme-next" aria-label="繼續探索"><div><span>CONTINUE EXPLORING</span><h2>下一站，沿著新的線索前進。</h2></div><div><a href={appUrl('#explore-title')}>搜尋當期特展 ↗</a><a href={appUrl(ocean ? 'explore/fossils/' : 'explore/ocean/')}>{ocean ? '前往化石探勘' : '前往深海探勘'} ↗</a></div></nav>
     </main>
-    <footer className="site-footer"><div><span className="footer-brand">✧ 展館雷達</span><p>沿著真實資料，繼續探索未知。</p></div><p>展區與行前資訊以館方最新公告為準。<a href={backendUrl('/privacy.html')}>網站流量與隱私說明</a></p><a href={appUrl()}>返回首頁 ↑</a></footer>
+    <footer className="site-footer"><div><span className="footer-brand">✧ 展館雷達</span><p>沿著真實資料，繼續探索未知。</p></div><p>展區與行前資訊以館方最新公告為準。<a href={appUrl('/privacy.html')}>網站流量與隱私說明</a></p><a href={appUrl()}>返回首頁 ↑</a></footer>
     <button className="back-to-top" type="button" hidden={!showBackToTop} aria-label="回到頂部" title="回到頂部" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><span aria-hidden="true">↑</span></button>
   </>;
 }

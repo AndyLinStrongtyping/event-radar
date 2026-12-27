@@ -5,10 +5,10 @@ import pg from 'pg';
 import { visitStatus, validVisitDate } from './visit-status.ts';
 import { sourceFreshness } from './source-freshness.ts';
 import { museumTickets, ticketingForExhibition } from './ticketing.ts';
-import { handleIdlePoolErrors } from './database-errors.ts';
+import { handleIdlePoolErrors, isDatabaseUnavailable, poolLimits } from './database-errors.ts';
 
 if (!process.env.DATABASE_URL) throw new Error('請先設定 DATABASE_URL');
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ...poolLimits });
 handleIdlePoolErrors(pool);
 const publicBaseUrl = process.env.PUBLIC_BASE_URL ? new URL(process.env.PUBLIC_BASE_URL) : null;
 if (publicBaseUrl && (publicBaseUrl.protocol !== 'https:' || publicBaseUrl.pathname !== '/'
@@ -203,6 +203,12 @@ response.end(
       } else response.end(content);
       return;
     }
+    // Platform liveness probe. It must never query the database: frequent probes keep a
+    // scale-to-zero database awake and used up the free compute quota in November 2026.
+    if (url.pathname === '/live') {
+      json(response, 200, { status: 'ok' });
+      return;
+    }
     if (url.pathname === '/health') {
       try {
         await pool.query('SELECT 1');
@@ -351,11 +357,11 @@ response.end(
       const museum = q.get('museum')?.trim() || null;
       const keyword = q.get('q')?.trim() || null;
       if ([city, museum, keyword].some((value) => value && value.length > 100)) throw new Error('搜尋文字太長');
-      const literalKeyword = keyword?.replace(/[#%_]/g, '#$&') ?? null;
+      const literalKeyword = keyword?.replaceAll('台', '臺').replace(/[#%_]/g, '#$&') ?? null;
       const includeSample = q.get('includeSample') === 'true';
       if (q.has('includeSample') && !['true', 'false'].includes(q.get('includeSample')!)) throw new Error('includeSample 參數無效');
       const where = `($1::text IS NULL OR m.city=$1) AND ($2::text IS NULL OR e.museum_id=$2)
-        AND ($3::text IS NULL OR e.title ILIKE '%' || $3 || '%' ESCAPE '#')
+        AND ($3::text IS NULL OR replace(concat_ws(' ',e.title,m.name,m.city),'台','臺') ILIKE '%' || $3 || '%' ESCAPE '#')
         AND ($4::date IS NULL OR e.end_date >= $4)
         AND ($5::date IS NULL OR e.start_date <= $5)
         AND ($6::boolean OR NOT e.is_sample) AND e.visible
@@ -431,6 +437,10 @@ response.end(
       json(response, 404, { error: { code: 'NOT_FOUND', message: '找不到檔案' } });
     } else if (error instanceof Error && /必須是有效的|不可早於|參數無效|太長/.test(error.message)) {
       json(response, 400, { error: { code: 'BAD_REQUEST', message: error.message } });
+    } else if (isDatabaseUnavailable(error)) {
+      process.stderr.write('資料庫暫時無法連線；本次請求回覆 503。\n');
+      response.setHeader('retry-after', '60');
+      json(response, 503, { error: { code: 'NOT_READY', message: '展覽資料庫暫時無法連線，請稍後再試' } });
     } else {
       process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
       json(response, 500, { error: { code: 'INTERNAL_ERROR', message: '服務暫時無法處理請求' } });
@@ -438,17 +448,26 @@ response.end(
   }
 });
 
-try {
-  await pool.query('SELECT 1');
-  const port = Number(process.env.PORT ?? 3000);
-  const host = process.env.HOST ?? '127.0.0.1';
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT 無效');
-  if (host !== '127.0.0.1' && host !== '0.0.0.0') throw new Error('HOST 無效');
-  server.listen(port, host, () => {
-    process.stdout.write(`Event Radar listening on http://${host}:${port}\n`);
+const port = Number(process.env.PORT ?? 3000);
+const host = process.env.HOST ?? '127.0.0.1';
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT 無效');
+if (host !== '127.0.0.1' && host !== '0.0.0.0') throw new Error('HOST 無效');
+// Listen even when the database is down: guides and theme pages are static, and data routes
+// answer 503. Exiting here caused a restart loop until the host suspended the service.
+server.listen(port, host, () => {
+  process.stdout.write(`Event Radar listening on http://${host}:${port}\n`);
+  pool.query('SELECT 1').catch(() => {
+    process.stderr.write('Event Radar 目前無法連接資料庫；靜態頁可用，資料查詢會回覆 503。\n');
   });
-} catch {
-  process.stderr.write('Event Radar 無法連接資料庫，HTTP 服務未啟動\n');
-  await pool.end();
-  process.exitCode = 1;
+});
+
+let stopping = false;
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(signal, () => {
+    if (stopping) return;
+    stopping = true;
+    setTimeout(() => process.exit(0), 10_000).unref();
+    server.close(() => { void pool.end().finally(() => process.exit(0)); });
+    server.closeIdleConnections();
+  });
 }

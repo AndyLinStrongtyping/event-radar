@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { atlasEntries, atlasEntryFor, type AtlasCategory } from './collection-atlas';
-import { appUrl, backendUrl } from './runtime-url';
+import { appUrl } from './runtime-url';
 import './atlas.css';
 
 const categories: ('全部' | AtlasCategory)[] = ['全部', '器物與歷史', '藝術與聲音', '科學與技術', '生命與化石', '建築'];
@@ -46,9 +46,9 @@ export function CollectionAtlas() {
         <div className="atlas-record-top"><span>{entry.category}</span><span>檔案 {String(atlasEntries.indexOf(entry) + 1).padStart(2, '0')} / 14</span></div>
         <div className="atlas-object">
           <figure><div className={`atlas-image ${entry.imageKind}`}><img key={entry.image} src={appUrl(entry.image)} alt={`${entry.title}的${entry.imageKind === 'illustration' ? 'AI 概念插畫' : '參考照片'}`} width="800" height="800"/><span>{entry.imageKind === 'illustration' ? 'AI 概念插畫' : '參考照片'}</span></div><figcaption>{entry.imageNote}</figcaption></figure>
-          <div className="atlas-object-copy"><div className="atlas-medallion" aria-hidden="true">{glyphs[entry.category]}</div><p className="atlas-venue">{entry.venue}</p><h2 id="atlas-record-title" tabIndex={-1}>{entry.title}</h2><p className="atlas-era">{entry.era}</p><p className="atlas-relationship">{entry.relationship}</p><a className="atlas-guide-link" href={backendUrl(`/guides/${entry.museum}.html`)}>館舍介紹與參觀資訊 ↗</a></div>
+          <div className="atlas-object-copy"><div className="atlas-medallion" aria-hidden="true">{glyphs[entry.category]}</div><p className="atlas-venue">{entry.venue}</p><h2 id="atlas-record-title" tabIndex={-1}>{entry.title}</h2><p className="atlas-era">{entry.era}</p><p className="atlas-relationship">{entry.relationship}</p><a className="atlas-guide-link" href={appUrl(`/guides/${entry.museum}.html`)}>館舍介紹與參觀資訊 ↗</a></div>
         </div>
-        <div className="atlas-reading"><div><h3>{entry.subjectType === 'animal' ? '聊聊牠的日常' : entry.subjectType === 'architecture' ? '這座建築有什麼特別？' : '它的故事'}</h3><p>{entry.introduction}</p><h3>有幾個細節滿有意思</h3><ol>{entry.observations.map((point) => <li key={point}>{point}</li>)}</ol></div><aside><span>順著聊下去</span><p>{entry.question}</p><h3>資料出處</h3><a href={entry.source.url} target="_blank" rel="noopener noreferrer">{entry.source.title} ↗</a>{entry.extension && <a href={entry.extension.url} target="_blank" rel="noopener noreferrer">{entry.extension.title} ↗</a>}<a href={backendUrl('/photo-credits.html#atlas-illustrations')}>圖片出處與使用說明 ↗</a><small>想多了解一點，可以接著讀上面的資料。年代、分類和最新展況，仍以館方說明為準。</small></aside></div>
+        <div className="atlas-reading"><div><h3>{entry.subjectType === 'animal' ? '聊聊牠的日常' : entry.subjectType === 'architecture' ? '這座建築有什麼特別？' : '它的故事'}</h3><p>{entry.introduction}</p><h3>有幾個細節滿有意思</h3><ol>{entry.observations.map((point) => <li key={point}>{point}</li>)}</ol></div><aside><span>順著聊下去</span><p>{entry.question}</p><h3>資料出處</h3><a href={entry.source.url} target="_blank" rel="noopener noreferrer">{entry.source.title} ↗</a>{entry.extension && <a href={entry.extension.url} target="_blank" rel="noopener noreferrer">{entry.extension.title} ↗</a>}<a href={appUrl('/photo-credits.html#atlas-illustrations')}>圖片出處與使用說明 ↗</a><small>想多了解一點，可以接著讀上面的資料。年代、分類和最新展況，仍以館方說明為準。</small></aside></div>
         <div className="atlas-related"><h3>還想看？這幾個也有意思</h3><div>{atlasEntries.filter((item) => item.museum !== entry.museum && item.category === entry.category).slice(0, 3).map((item) => <button key={item.museum} type="button" onClick={() => { scrollAfterSelection.current = true; select(item.museum); }}><span>{item.venue}</span><strong>{item.title} ↗</strong></button>)}{entry.category === '建築' && <a href={appUrl('explore/collections/?museum=ntmofa')}>換看藝術與聲音：水牛群像 ↗</a>}</div></div>
       </article>
     </div>
