@@ -20,6 +20,10 @@ function taipeiDay(offset = 0) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric',
     month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + offset * 86_400_000));
 }
+function rocDay(offset) {
+  const [year, month, day] = taipeiDay(offset).split('-');
+  return `${Number(year) - 1911}${month}${day}`;
+}
 const files = [];
 let testDb;
 let directory;
@@ -287,7 +291,7 @@ async function checkPublicApiContract(afterChecks) {
     assert.deepEqual(artChanges.items[0].oldValue, ['甲藝術家']);
     assert.deepEqual(artChanges.items[0].newValue, ['乙藝術家']);
 
-    const list = await get('/exhibitions?from=2026-01-01&to=2027-12-31&museum=chimei&limit=2');
+    const list = await get('/exhibitions?from=2026-01-01&to=2027-12-31&museum=chimei&status=all&asOf=2026-10-05&limit=2');
     assert.equal(typeof list.total, 'number');
     assert.equal(list.limit, 2);
     assert.equal(list.offset, 0);
@@ -296,7 +300,7 @@ async function checkPublicApiContract(afterChecks) {
     list.items.forEach(assertExhibition);
     assert.ok(list.items.every((item) => item.museumId === 'chimei' && !item.isSample));
 
-    const detail = await get(`/exhibitions/${list.items[0].id}`);
+    const detail = await get(`/exhibitions/${list.items[0].id}?asOf=2026-10-05`);
     assertExhibition(detail);
     assert.deepEqual(detail, list.items[0], '清單與詳情的 Exhibition 格式需一致');
     const noArtChanges = await get(`/exhibitions/${detail.id}/art-changes`);
@@ -668,7 +672,7 @@ async function main() {
 
   const seaSnapshot = await fixture('nmmba-snapshot.json', [
     { Source: 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=good',
-      '特展名稱': '海洋特展', '展出地點': '特展廳', 'app用開始時間': '1150618', 'app用結束時間': '1160301' },
+      '特展名稱': '海洋特展', '展出地點': '特展廳', 'app用開始時間': '1150618', 'app用結束時間': rocDay(60) },
     { Source: 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=review',
       '特展名稱': '缺結束日展覽', '展出地點': '特展廳', 'app用開始時間': '2023-12-15', 'app用結束時間': '' },
   ]);
@@ -814,7 +818,7 @@ async function main() {
   const seaRegressionMixed = await fixture('nmmba-regression-mixed.json', [invalidFormerlyValid,
     { Source: 'https://www.nmmba.gov.tw/News_Content.aspx?n=3&s=second-good',
       '特展名稱': '另一個海洋特展', '展出地點': '特展廳',
-      'app用開始時間': '1150701', 'app用結束時間': '1160401' },
+      'app用開始時間': '1150701', 'app用結束時間': rocDay(90) },
   ]);
   const mixedRun = JSON.parse(execFileSync(process.execPath,
     ['--experimental-strip-types', 'src/ingest.ts', '--source', 'nmmba', '--snapshot', seaRegressionMixed],
@@ -826,7 +830,7 @@ async function main() {
     '同批有其他有效展覽時，失效的舊展覽仍須下架');
   assert.equal(result.rows.find((row) => row.source_key.endsWith('second-good')).visible, true);
   const alternateFile = await fixture('nmmba-alternate.json', [{ museumId: 'nmmba', title: '海洋特展',
-    venue: '特展廳', startDate: '2026-06-18', endDate: '2027-03-01',
+    venue: '特展廳', startDate: '2026-06-18', endDate: taipeiDay(60),
     sourceUrl: invalidFormerlyValid.Source, isSample: false }]);
   execFileSync(process.execPath,
     ['--experimental-strip-types', 'src/ingest.ts', '--source', 'nmmba', '--provider', 'alternate', '--file', alternateFile],
