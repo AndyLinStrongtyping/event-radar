@@ -30,6 +30,7 @@ flowchart LR
 | `NMNS_API_KEY` | `src/nmns-api.ts`、`visit-status.ts`、`ingest.ts` | 科博館公開資料介面請求 | Key 只在後端；錯誤訊息不輸出含金鑰的請求網址。 |
 | `NMNS_OPEN_DATA_URL` | `src/ingest.ts` | 科博館個人金鑰不可用時的官方公開 JSON 備援 | 備援只處理同一語意的展覽資料，不假裝能提供開館行事曆。 |
 | `PUBLIC_BASE_URL` | `src/server.ts` | 產生標準網址、網站地圖與搜尋引擎連結 | 部署環境明確指定主網址，避免 Pages 與 Render 網址混用。 |
+| `CANONICAL_BASE_URL` | `src/server.ts` | 選填；讓搜尋引擎收錄另一個正式網址 | 免費主機會休眠，正式網址改由 GitHub Pages 承擔。 |
 | `VITE_API_BASE_URL` | `frontend/src/runtime-url.ts` | 靜態 GitHub Pages 前端指向 Render 查詢介面 | 前端只接受 HTTPS 根網址；程式啟動時檢查格式。 |
 | `VITE_BASE_PATH` | Vite build | GitHub Pages 子路徑，例如 `/event-radar/` | 讓資源與 hash 路由在子目錄仍可正確載入。 |
 | `VITE_GA4_ID` | 前端 build | GA4 Measurement ID | 只放公開 measurement ID，不是資料庫或 API 密碼。 |

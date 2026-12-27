@@ -6,7 +6,7 @@
 
 - 現站已有故宮北院、南院、奇美、澎湖化石館、左鎮化石園區等**靜態 HTML 館所介紹**，以及獨立的[深海探勘](https://event-radar-preview.onrender.com/explore/ocean/)與[化石探勘](https://event-radar-preview.onrender.com/explore/fossils/)互動頁。介紹頁有館方連結、開放時間與資料核對日期，但尚未逐頁整理完整的票務／預約決策表。
 - 2026-10-19～10-24 的 GA4 連結 Search Console 報表顯示 **0 曝光、0 點擊、沒有查詢列**。2026-10-25 已從 Search Console 原站核對：首頁網址審查顯示已編入索引；索引總覽停在 10/16，不能用其「0 頁」推論當前全站狀態。Sitemap 當日讀取成功、發現 17 個網址；館所與主題頁仍需逐頁觀察。見[實作與驗證紀錄](stage-2026-10-25-seo-release.md)。
-- Render 是目前的標準網址；GitHub Pages 快速入口設 `noindex` 並指向 Render。Render 已於 2026-10-25 從控制台確認升級 Starter；發布更多文章前，先用 Search Console「網址審查」查看 Google 實際讀到的 HTML、索引狀態與標準網址。新主題頁內容由 React 顯示，重要搜尋文字若在初始 HTML 缺席，要評估預先產生內容。不要只因 sitemap 有網址就當成已收錄。
+- 2026-12-27 起標準網址改為 GitHub Pages，見 [ER-121](technical-decisions.md)。以下為當時狀態：Render 是標準網址；GitHub Pages 快速入口設 `noindex` 並指向 Render。Render 已於 2026-10-25 從控制台確認升級 Starter；發布更多文章前，先用 Search Console「網址審查」查看 Google 實際讀到的 HTML、索引狀態與標準網址。新主題頁內容由 React 顯示，重要搜尋文字若在初始 HTML 缺席，要評估預先產生內容。不要只因 sitemap 有網址就當成已收錄。
 - 站內尚未收錄鐵道、海科館與坪林茶博館的完整館所攻略；它們先列為候選，待官方來源、維護能力和真實需求確認後才開頁。
 
 ## 內容定位與用語修正

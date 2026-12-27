@@ -57,6 +57,21 @@ export function planRoute(travel, venueId, originId) {
     partial: known.length < steps.length };
 }
 
+/** Plain text of one route, so the published HTML can carry it before any script runs. */
+export function describeRoute(travel, venueId, originId, lang) {
+  const c = copy[lang] ?? copy.zh;
+  const say = (value) => value?.[lang] ?? value?.zh ?? '';
+  const plan = planRoute(travel, venueId, originId);
+  if (!plan) return null;
+  if (plan.island) return { island: say(plan.island) };
+  const station = (id) => say(travel.stations[id === 'zuoying' ? 'kaohsiung' : id]);
+  return { label: c.total, total: plan.high ? money([plan.low, plan.high]) : plan.partial ? c.unknown : c.free,
+    more: plan.partial && plan.high ? c.more : '',
+    steps: plan.steps.map((step) => {
+      const fare = !step.fare ? c.unknown : step.fare[1] === 0 ? (step.minutes ? '' : c.free) : money(step.fare);
+      return { text: step.hsr ? c.hsr(...step.hsr.map(station)) : say(step.text), detail: [say(step.minutes), fare].filter(Boolean).join(' · ') };
+    }) };
+}
 // The weekly job publishes the newest hostel list here; other hosts carry the copy from their last deployment.
 const publishedHostels = 'https://andylinstrongtyping.github.io/event-radar/hostels.json';
 async function loadHostels(url, signal) {
@@ -98,19 +113,14 @@ export function mountTripPlanner(root, { lang, travel, hostelsUrl, venue = null 
   function drawRoute() {
     const item = travel.venues[current()];
     fields.querySelector('label').hidden = !item.hub;
-    const plan = planRoute(travel, current(), origin.value);
+    const plan = describeRoute(travel, current(), origin.value, lang);
     const maps = `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', ...(item.hub ? { origin: travel.mapsOrigin[origin.value] } : {}), destination: item.maps, travelmode: 'transit' })}`;
     const parts = [];
-    if (plan.island) parts.push(make('p', { class: 'trip-island', text: say(plan.island) }));
+    if (plan.island) parts.push(make('p', { class: 'trip-island', text: plan.island }));
     else {
-      parts.push(make('p', { class: 'trip-total' }, make('span', { text: c.total }),
-        make('strong', { text: plan.high ? money([plan.low, plan.high]) : plan.partial ? c.unknown : c.free }),
-        plan.partial && plan.high ? make('small', { text: c.more }) : null));
-      parts.push(make('ol', { class: 'trip-steps' }, ...plan.steps.map((step) => {
-        const text = step.hsr ? c.hsr(say(travel.stations[step.hsr[0] === 'zuoying' ? 'kaohsiung' : step.hsr[0]]), say(travel.stations[step.hsr[1]])) : say(step.text);
-        const fare = !step.fare ? c.unknown : step.fare[1] === 0 ? c.free : money(step.fare);
-        return make('li', {}, make('p', { text }), make('small', { text: [say(step.minutes), fare].filter(Boolean).filter((v, i, all) => !(v === c.free && all.length > 1)).join(' · ') }));
-      })));
+      parts.push(make('p', { class: 'trip-total' }, make('span', { text: plan.label }), make('strong', { text: plan.total }),
+        plan.more ? make('small', { text: plan.more }) : null));
+      parts.push(make('ol', { class: 'trip-steps' }, ...plan.steps.map((step) => make('li', {}, make('p', { text: step.text }), make('small', { text: step.detail })))));
       if (origin.value === 'tpe') parts.push(make('p', { class: 'trip-tip', text: c.late }));
       parts.push(make('p', { class: 'trip-tip', text: c.card }));
     }

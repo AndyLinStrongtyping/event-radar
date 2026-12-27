@@ -5,6 +5,7 @@ import pg from 'pg';
 import { visitStatus, validVisitDate } from './visit-status.ts';
 import { sourceFreshness } from './source-freshness.ts';
 import { museumTickets, ticketingForExhibition } from './ticketing.ts';
+import { alternateLinks, sitemapXml } from '../scripts/pages-html.mjs';
 import { handleIdlePoolErrors, isDatabaseUnavailable, poolLimits } from './database-errors.ts';
 
 if (!process.env.DATABASE_URL) throw new Error('請先設定 DATABASE_URL');
@@ -15,6 +16,13 @@ if (publicBaseUrl && (publicBaseUrl.protocol !== 'https:' || publicBaseUrl.pathn
   || publicBaseUrl.search || publicBaseUrl.hash || publicBaseUrl.username || publicBaseUrl.password)) {
   throw new Error('PUBLIC_BASE_URL 必須是 HTTPS 網站根網址');
 }
+// Search engines should keep one copy. This host may sleep, so it can name another site as the canonical one.
+const canonicalBaseUrl = process.env.CANONICAL_BASE_URL ? new URL(process.env.CANONICAL_BASE_URL) : publicBaseUrl;
+if (canonicalBaseUrl && (canonicalBaseUrl.protocol !== 'https:' || !canonicalBaseUrl.pathname.endsWith('/')
+  || canonicalBaseUrl.search || canonicalBaseUrl.hash || canonicalBaseUrl.username || canonicalBaseUrl.password)) {
+  throw new Error('CANONICAL_BASE_URL 必須是以 / 結尾的 HTTPS 網址');
+}
+const ownsCanonical = publicBaseUrl !== null && canonicalBaseUrl?.href === publicBaseUrl.href;
 
 function json(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -143,10 +151,10 @@ for (const path of chinesePaths) {
   staticFiles.set(`/en${path}`, [path.startsWith('/guides/') ? `../web/en${path}` : `../web/react-build/en${path}index.html`, 'text/html; charset=utf-8']);
 }
 const indexablePaths = [...chinesePaths, ...chinesePaths.map((path) => `/en${path}`)];
-function alternateLinks(path: string, origin: string) {
-  const chinese = path.startsWith('/en/') ? path.slice(3) : path;
-  if (!chinesePaths.includes(chinese)) return '';
-  return `<link rel="alternate" hreflang="zh-Hant" href="${origin}${chinese}"><link rel="alternate" hreflang="en" href="${origin}/en${chinese}"><link rel="alternate" hreflang="x-default" href="${origin}/en${chinese}">`;
+function canonicalLinks(path: string, root: URL) {
+  const page = path.slice(1);
+  const translated = chinesePaths.includes(path.startsWith('/en/') ? path.slice(3) : path);
+  return `<link rel="canonical" href="${new URL(page, root)}">${translated ? alternateLinks(page, root.href) : ''}`;
 }
 
 const server = createServer(async (request, response) => {
@@ -173,21 +181,20 @@ const server = createServer(async (request, response) => {
       return;
     }
     if (url.pathname === '/robots.txt') {
-      const body = publicBaseUrl
-        ? `User-agent: *\nAllow: /\nSitemap: ${publicBaseUrl.origin}/sitemap.xml\n`
+      const body = ownsCanonical
+        ? `User-agent: *\nAllow: /\nSitemap: ${publicBaseUrl!.origin}/sitemap.xml\n`
         : 'User-agent: *\nAllow: /\n';
       response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       response.end(body);
       return;
     }
     if (url.pathname === '/sitemap.xml') {
-      if (!publicBaseUrl) {
-        json(response, 404, { error: { code: 'NOT_FOUND', message: '尚未設定公開網址' } });
+      if (!ownsCanonical) {
+        json(response, 404, { error: { code: 'NOT_FOUND', message: '網站地圖由正式網址提供' } });
         return;
       }
-      const urls = indexablePaths.map((path) => `<url><loc>${publicBaseUrl.origin}${path}</loc></url>`).join('');
       response.writeHead(200, { 'content-type': 'application/xml; charset=utf-8' });
-      response.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+      response.end(sitemapXml(indexablePaths.map((path) => path.slice(1)), publicBaseUrl!.href));
       return;
     }
     if (/^\/react-assets\/[a-zA-Z0-9_-]+\.(js|css)$/.test(url.pathname)) {
@@ -203,7 +210,7 @@ const server = createServer(async (request, response) => {
       response.writeHead(200, { 'content-type': asset[1] });
       if (publicBaseUrl && asset[1].startsWith('text/html')) {
         
-const canonical = `<link rel="canonical" href="${publicBaseUrl.origin}${url.pathname}">${alternateLinks(url.pathname, publicBaseUrl.origin)}`;
+const canonical = canonicalLinks(url.pathname, canonicalBaseUrl ?? publicBaseUrl);
 
 const ga4Tag = `
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HMD9YGX1X3"></script>

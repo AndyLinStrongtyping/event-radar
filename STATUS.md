@@ -1,5 +1,9 @@
 # Event Radar｜目前進度
 
+## 2026-12-27 搜尋引擎正式網址改為 GitHub Pages
+
+- 當日 Google 查詢 Render 主站為 0 頁收錄。正式網址改為 `https://andylinstrongtyping.github.io/event-radar/`，Render 保留 API 並以 canonical 指向它。原因與限制見 [ER-121](docs/technical-decisions.md)。尚無已收錄的證據。
+
 ## 2026-12-27 英文版與旅客行前資訊（已發布）
 
 - [PR #31](https://github.com/AndyLinStrongtyping/event-radar/pull/31)合併後，GitHub Pages 與 Render（免費方案，`66f44ed`）都已更新；發布流程成功從觀光署資料重新產生旅宿清單。

@@ -45,15 +45,14 @@ jobs:
         env:
           VITE_BASE_PATH: /event-radar/
           VITE_API_BASE_URL: https://event-radar-preview.onrender.com
-          VITE_CANONICAL_URL: https://event-radar-preview.onrender.com/
+          VITE_CANONICAL_URL: https://andylinstrongtyping.github.io/event-radar/
           VITE_GA4_ID: G-HMD9YGX1X3
-          VITE_NOINDEX: 'true'
           VITE_SNAPSHOT: 'true'
         run: npm run build:web
       - name: 加入館所導覽、圖片與展覽資料備份
         env:
           VITE_BASE_PATH: /event-radar/
-          VITE_CANONICAL_URL: https://event-radar-preview.onrender.com/
+          VITE_CANONICAL_URL: https://andylinstrongtyping.github.io/event-radar/
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PREVIOUS_SNAPSHOT_URL: https://andylinstrongtyping.github.io/event-radar/snapshot.json
         run: node scripts/build-pages.mjs

@@ -21,7 +21,8 @@ test('管理服務在資料庫不可連線時不開始監聽', () => {
 test('資料庫中斷時公開服務仍啟動：存活探測與導覽可用，資料查詢回 503，SIGTERM 正常結束', async () => {
   const port = 20_000 + Math.floor(Math.random() * 20_000);
   const child = spawn(process.execPath, ['--experimental-strip-types', 'src/server.ts'], {
-    cwd: project, env: { ...process.env, DATABASE_URL: unavailableDatabase, PORT: String(port), HOST: '127.0.0.1' },
+    cwd: project, env: { ...process.env, DATABASE_URL: unavailableDatabase, PORT: String(port), HOST: '127.0.0.1',
+      PUBLIC_BASE_URL: 'https://host.example', CANONICAL_BASE_URL: 'https://main.example/site/' },
     stdio: ['ignore', 'pipe', 'pipe'] });
   try {
     await new Promise<void>((resolve, reject) => {
@@ -31,6 +32,10 @@ test('資料庫中斷時公開服務仍啟動：存活探測與導覽可用，�
     const status = async (path: string) => (await fetch(`http://127.0.0.1:${port}${path}`)).status;
     assert.equal(await status('/live'), 200);
     assert.equal(await status('/guides/ntmofa.html'), 200);
+    const guide = await (await fetch(`http://127.0.0.1:${port}/en/guides/ntmofa.html`)).text();
+    assert.ok(guide.includes('rel="canonical" href="https://main.example/site/en/guides/ntmofa.html"'));
+    assert.ok(guide.includes('hreflang="zh-Hant" href="https://main.example/site/guides/ntmofa.html"'));
+    assert.equal(await status('/sitemap.xml'), 404, '網站地圖只由正式網址提供');
     assert.equal(await status('/health'), 503);
     for (const path of ['/exhibitions?q=%00', '/exhibitions?asOf=0000-01-01']) assert.equal(await status(path), 400, path);
     assert.equal(await status(`/exhibitions/${'-'.repeat(36)}`), 404);
