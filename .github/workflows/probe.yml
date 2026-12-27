@@ -9,27 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
       - run: |
-          for l in En Zh_tw; do curl -sS -m 90 -L -o $l.zip -w "$l %{http_code} %{size_download}\n" "https://media.taiwan.net.tw/XMLReleaseAll_public/v2.0/$l/Hotel-json.zip" || true; unzip -o -q $l.zip -d $l || true; ls -la $l || true; done
-          cat > p.py <<'P'
-          import json,glob,math,re,collections
-          M={'npm-north':(25.1024,121.5485),'ntm':(25.0428,121.5151),'ntsec':(25.0957,121.5165),'nmns':(24.1573,120.6660),'ntmofa':(24.1411,120.6632),'ntt':(24.1628,120.6405),'npm-south':(23.4727,120.2925),'chimei':(22.9347,120.2260),'nmth':(23.0590,120.2350),'zuojhen':(23.0580,120.4075),'nstm':(22.6405,120.3225),'nmmba':(22.0465,120.6980),'penghu':(23.5660,119.5660)}
-          def d(a,b):
-              p=math.radians; x=math.sin(p(b[0]-a[0])/2)**2+math.cos(p(a[0]))*math.cos(p(b[0]))*math.sin(p(b[1]-a[1])/2)**2; return 12742*math.asin(math.sqrt(x))
-          for l in ('En','Zh_tw'):
-              for f in glob.glob(l+'/*'):
-                  t=open(f,encoding='utf-8-sig').read()
-                  try: o=json.loads(t)
-                  except Exception as e: print(f,'ERR',e,t[:200]); continue
-                  print(f,len(t),list(o)[:8] if isinstance(o,dict) else type(o))
-                  k=[x for x in o if isinstance(o[x],list)]
-                  if not k: continue
-                  a=o[k[0]]; print(len(a),{x:o[x] for x in o if not isinstance(o[x],list)}); print(json.dumps(a[0],ensure_ascii=False)[:2500])
-                  for c in ('ServiceStatus','HotelClasses','HotelStars'): print(c,collections.Counter(json.dumps(x.get(c),ensure_ascii=False) for x in a).most_common(12))
-                  h=[x for x in a if re.search(r'hostel|backpack|青年旅|青旅|背包|膠囊|capsule|旅舍',json.dumps([x.get('HotelName'),x.get('AlternateNames')],ensure_ascii=False),re.I)]
-                  print('hostel-like',len(h))
-                  for m,c in M.items():
-                      r=sorted((round(d(c,(float(x['PositionLat'] or 0),float(x['PositionLon'] or 0))),1),x['HotelName'],x.get('LowestPrice')) for x in h)
-                      print(m,len([1 for q in r if q[0]<3]),r[:6])
-          P
-          python3 p.py
+          node scripts/update-hostels.mjs
+          echo BEGINB64
+          base64 -w 200 data/hostels.json
+          echo ENDB64
