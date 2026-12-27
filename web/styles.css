@@ -46,3 +46,10 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:2rem;pa
 @media(max-width:980px){.ticket-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.ticket-list{grid-template-columns:1fr}.site-nav{font-size:.6rem}}@media print{.ticket-index{padding:1rem 0}.ticket-list{display:block}.ticket-item{break-inside:avoid;margin:.5rem 0}.ticket-actions a,.card-ticket-links a{font-weight:400}}
 .guide-gallery details{margin-top:1rem;border:1px solid #b8a47f;padding:0 1rem 1rem;background:#e5dcc9}.guide-gallery summary{cursor:pointer;min-height:44px;padding:.85rem 0;color:#324b41;line-height:1.6;font-weight:700}.guide-gallery summary:focus-visible{outline:2px solid #875e31;outline-offset:3px}.guide-gallery details .guide-photo-grid{margin-top:.5rem}
 .atlas-guide-entry{padding:18px 22px;background:#e9e1ce;border-left:3px solid #aa8146;margin-bottom:28px;line-height:1.9}.atlas-guide-entry a{color:#554a2f;text-underline-offset:4px}
+
+.site-nav a.lang-switch{border:1px solid #c8a26e;color:#f3d5a5;padding:.15rem .7rem;letter-spacing:.04em}
+.en{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}.en h1,.en h2,.en h3{font-family:'Noto Serif TC',Georgia,'Times New Roman',serif}
+.guide-banner p.guide-zh{margin:-.4rem 0 1.2rem;color:#e3c894;font-size:1.05rem}
+.guide-jump{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1.6rem}.guide-jump a{display:inline-flex;align-items:center;min-height:42px;padding:.3rem 1rem;border:1px solid #8d7a5a;background:#f8f3e8;color:#1f4a37;font-weight:700;font-size:.9rem;text-decoration:none}.guide-jump a:hover{background:#1f4a37;color:#fff}
+[id]{scroll-margin-top:1rem}
+@media(max-width:650px){.topbar{height:auto;min-height:66px;flex-wrap:wrap;gap:.3rem 1rem;padding-top:.6rem;padding-bottom:.6rem}.site-nav{font-size:.8rem;flex-wrap:wrap}.site-nav a{display:inline-flex;align-items:center;min-height:36px}}

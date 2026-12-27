@@ -1,0 +1,727 @@
+{
+ "checkedOn": "2026-12-27",
+ "sources": [
+  {
+   "name": {
+    "en": "Fares: Ministry of Transportation TDX open data",
+    "zh": "票價：交通部 TDX 運輸資料流通服務"
+   },
+   "url": "https://tdx.transportdata.tw/"
+  },
+  {
+   "name": {
+    "en": "Airport MRT travel times: Taoyuan Travel",
+    "zh": "機場捷運時間：桃園觀光導覽網"
+   },
+   "url": "https://travel.tycg.gov.tw/en/traffic/airportmrt"
+  },
+  {
+   "name": {
+    "en": "High Speed Rail timetable and booking",
+    "zh": "高鐵時刻表與訂票"
+   },
+   "url": "https://en.thsrc.com.tw/"
+  }
+ ],
+ "origins": {
+  "tpe": {
+   "en": "Taoyuan International Airport (TPE)",
+   "zh": "桃園國際機場"
+  },
+  "tsa": {
+   "en": "Taipei Songshan Airport (TSA)",
+   "zh": "臺北松山機場"
+  },
+  "khh": {
+   "en": "Kaohsiung International Airport (KHH)",
+   "zh": "高雄國際機場"
+  },
+  "taipei": {
+   "en": "Taipei Main Station",
+   "zh": "臺北車站"
+  },
+  "zuoying": {
+   "en": "HSR Zuoying Station, Kaohsiung",
+   "zh": "高鐵左營站"
+  }
+ },
+ "mapsOrigin": {
+  "tpe": "Taoyuan International Airport Terminal 1",
+  "tsa": "Taipei Songshan Airport",
+  "khh": "Kaohsiung International Airport",
+  "taipei": "Taipei Main Station",
+  "zuoying": "HSR Zuoying Station"
+ },
+ "legs": {
+  "tpe>taipei": {
+   "text": {
+    "en": "Airport MRT to Taipei Main Station (A1). Take the purple Express train; the blue Commuter train costs the same but takes longer.",
+    "zh": "機場捷運到台北車站（A1）。紫色直達車較快，藍色普通車票價相同但較久。"
+   },
+   "minutes": {
+    "en": "about 35–40 min by Express",
+    "zh": "直達車約 35–40 分鐘"
+   },
+   "fare": [
+    160,
+    160
+   ]
+  },
+  "tpe>taoyuan-hsr": {
+   "text": {
+    "en": "Airport MRT to Taoyuan HSR Station (A18), without going into Taipei.",
+    "zh": "機場捷運到高鐵桃園站（A18），不必先進臺北。"
+   },
+   "minutes": {
+    "en": "about 20 min",
+    "zh": "約 20 分鐘"
+   },
+   "fare": [
+    35,
+    35
+   ]
+  },
+  "tsa>taipei": {
+   "text": {
+    "en": "Taipei Metro from Songshan Airport to Taipei Main Station, one change at Zhongxiao Fuxing.",
+    "zh": "臺北捷運松山機場站到台北車站，在忠孝復興轉乘。"
+   },
+   "minutes": null,
+   "fare": [
+    25,
+    25
+   ]
+  },
+  "tsa>shilin": {
+   "text": {
+    "en": "Taipei Metro from Songshan Airport to Shilin Station (Red Line).",
+    "zh": "臺北捷運松山機場站到士林站（紅線）。"
+   },
+   "minutes": null,
+   "fare": [
+    30,
+    30
+   ]
+  },
+  "khh>zuoying": {
+   "text": {
+    "en": "Kaohsiung Metro Red Line from the airport (R4) to Zuoying (R16), which connects to HSR Zuoying Station.",
+    "zh": "高雄捷運紅線由高雄國際機場（R4）到左營（R16），與高鐵左營站相連。"
+   },
+   "minutes": {
+    "en": "about 28 min",
+    "zh": "約 28 分鐘"
+   },
+   "fare": [
+    50,
+    50
+   ]
+  },
+  "khh>kaohsiung-main": {
+   "text": {
+    "en": "Kaohsiung Metro Red Line from the airport (R4) to Kaohsiung Main Station (R11).",
+    "zh": "高雄捷運紅線由高雄國際機場（R4）到高雄車站（R11）。"
+   },
+   "minutes": {
+    "en": "about 18 min",
+    "zh": "約 18 分鐘"
+   },
+   "fare": [
+    35,
+    35
+   ]
+  }
+ },
+ "stations": {
+  "taichung": {
+   "en": "Taichung",
+   "zh": "臺中"
+  },
+  "chiayi": {
+   "en": "Chiayi",
+   "zh": "嘉義"
+  },
+  "tainan": {
+   "en": "Tainan",
+   "zh": "臺南"
+  },
+  "kaohsiung": {
+   "en": "Zuoying (Kaohsiung)",
+   "zh": "左營"
+  },
+  "taipei": {
+   "en": "Taipei",
+   "zh": "臺北"
+  },
+  "taoyuan": {
+   "en": "Taoyuan",
+   "zh": "桃園"
+  }
+ },
+ "hsr": {
+  "taoyuan": {
+   "taichung": [
+    520,
+    540
+   ],
+   "chiayi": [
+    890,
+    920
+   ],
+   "tainan": [
+    1150,
+    1190
+   ],
+   "kaohsiung": [
+    1290,
+    1330
+   ]
+  },
+  "taipei": {
+   "taichung": [
+    675,
+    700
+   ],
+   "chiayi": [
+    1045,
+    1080
+   ],
+   "tainan": [
+    1305,
+    1350
+   ],
+   "kaohsiung": [
+    1445,
+    1490
+   ]
+  },
+  "zuoying": {
+   "taipei": [
+    1445,
+    1490
+   ],
+   "taichung": [
+    765,
+    790
+   ],
+   "chiayi": [
+    395,
+    410
+   ],
+   "tainan": [
+    135,
+    140
+   ]
+  }
+ },
+ "venues": {
+  "npm-north": {
+   "name": {
+    "en": "National Palace Museum, Taipei",
+    "zh": "故宮北院"
+   },
+   "hub": "taipei",
+   "base": "taipei-main",
+   "official": "https://www.npm.gov.tw/Articles.aspx?l=1&sno=03009216",
+   "maps": "National Palace Museum, Taipei",
+   "last": [
+    {
+     "text": {
+      "en": "Taipei Metro Red Line to Shilin Station.",
+      "zh": "臺北捷運紅線到士林站。"
+     },
+     "minutes": null,
+     "fare": [
+      25,
+      25
+     ]
+    },
+    {
+     "text": {
+      "en": "From Exit 1, walk to the stop on Zhongzheng Road and take bus R30 (Red 30), 255, 304 or 815.",
+      "zh": "由 1 號出口走到中正路站牌，搭紅 30、255、304 或 815 公車。"
+     },
+     "minutes": {
+      "en": "about 15 min by bus",
+      "zh": "公車約 15 分鐘"
+     },
+     "fare": [
+      15,
+      15
+     ]
+    }
+   ],
+   "tsa": "tsa>shilin"
+  },
+  "ntm": {
+   "name": {
+    "en": "National Taiwan Museum",
+    "zh": "國立臺灣博物館"
+   },
+   "hub": "taipei",
+   "base": "taipei-main",
+   "official": "https://www.ntm.gov.tw/cp.aspx?Create=1&n=5459",
+   "maps": "National Taiwan Museum, Taipei",
+   "last": [
+    {
+     "text": {
+      "en": "Walk to the Main Building in 228 Peace Memorial Park, roughly 600 m south of the station. The museum has other sites, so check that you are going to the Main Building.",
+      "zh": "步行到二二八和平公園內的本館，在車站南方約 600 公尺。臺博館還有其他館區，請確認目的地是本館。"
+     },
+     "minutes": {
+      "en": "about 10 min on foot",
+      "zh": "步行約 10 分鐘"
+     },
+     "fare": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "ntsec": {
+   "name": {
+    "en": "National Taiwan Science Education Center",
+    "zh": "國立臺灣科學教育館"
+   },
+   "hub": "taipei",
+   "base": "taipei-main",
+   "official": "https://www.ntsec.gov.tw/article/detail.aspx?a=22",
+   "maps": "National Taiwan Science Education Center, Taipei",
+   "last": [
+    {
+     "text": {
+      "en": "Taipei Metro Red Line to Shilin Station.",
+      "zh": "臺北捷運紅線到士林站。"
+     },
+     "minutes": null,
+     "fare": [
+      25,
+      25
+     ]
+    },
+    {
+     "text": {
+      "en": "City bus to the stop \"National Taiwan Science Education Center\" 國立科教館.",
+      "zh": "轉乘公車到「國立科教館」站。"
+     },
+     "minutes": null,
+     "fare": null
+    }
+   ],
+   "tsa": "tsa>shilin"
+  },
+  "nmns": {
+   "name": {
+    "en": "National Museum of Natural Science",
+    "zh": "國立自然科學博物館"
+   },
+   "hub": "taichung",
+   "base": "taichung-west",
+   "official": "https://www.nmns.edu.tw/en/visit/traffic/",
+   "maps": "National Museum of Natural Science, Taichung",
+   "last": [
+    {
+     "text": {
+      "en": "Taichung MRT Green Line from HSR Taichung Station to Taichung City Hall.",
+      "zh": "臺中捷運綠線由高鐵臺中站到市政府站。"
+     },
+     "minutes": {
+      "en": "about 18 min",
+      "zh": "約 18 分鐘"
+     },
+     "fare": [
+      30,
+      30
+     ]
+    },
+    {
+     "text": {
+      "en": "City bus along Taiwan Boulevard toward downtown to the stop \"National Museum of Natural Science (bus lane)\" 科博館.",
+      "zh": "轉乘臺灣大道往市區方向的公車，在「科博館（專用道）」下車。"
+     },
+     "minutes": null,
+     "fare": null
+    }
+   ]
+  },
+  "ntmofa": {
+   "name": {
+    "en": "National Taiwan Museum of Fine Arts",
+    "zh": "國立臺灣美術館"
+   },
+   "hub": "taichung",
+   "base": "taichung-west",
+   "official": "https://www.ntmofa.gov.tw/cp.aspx?n=1422",
+   "maps": "National Taiwan Museum of Fine Arts, Taichung",
+   "last": [
+    {
+     "text": {
+      "en": "Local train from Xinwuri Station (connected to HSR Taichung) to Taichung Station.",
+      "zh": "從高鐵臺中站相連的臺鐵新烏日站，搭區間車到臺中站。"
+     },
+     "minutes": null,
+     "fare": null
+    },
+    {
+     "text": {
+      "en": "Taiwan Tourist Shuttle Route 11 (Midtown Bus Loop) stops at the museum. Check the direction and last bus.",
+      "zh": "台灣好行 11 號臺中中城線有停靠國美館，請先確認行駛方向與末班車。"
+     },
+     "minutes": null,
+     "fare": null
+    }
+   ]
+  },
+  "ntt": {
+   "name": {
+    "en": "National Taichung Theater",
+    "zh": "臺中國家歌劇院"
+   },
+   "hub": "taichung",
+   "base": "taichung-west",
+   "official": "https://www.npac-ntt.org/visit/transportation",
+   "maps": "National Taichung Theater",
+   "last": [
+    {
+     "text": {
+      "en": "Taichung MRT Green Line from HSR Taichung Station to Taichung City Hall.",
+      "zh": "臺中捷運綠線由高鐵臺中站到市政府站。"
+     },
+     "minutes": {
+      "en": "about 18 min",
+      "zh": "約 18 分鐘"
+     },
+     "fare": [
+      30,
+      30
+     ]
+    },
+    {
+     "text": {
+      "en": "Walk from Exit 1 to the theater.",
+      "zh": "由 1 號出口步行到歌劇院。"
+     },
+     "minutes": {
+      "en": "10–15 min on foot",
+      "zh": "步行約 10–15 分鐘"
+     },
+     "fare": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "npm-south": {
+   "name": {
+    "en": "National Palace Museum, Southern Branch",
+    "zh": "故宮南院"
+   },
+   "hub": "chiayi",
+   "base": "chiayi-station",
+   "official": "https://south.npm.gov.tw/",
+   "maps": "National Palace Museum Southern Branch, Chiayi",
+   "last": [
+    {
+     "text": {
+      "en": "From Exit 2 of HSR Chiayi, take the museum shuttle or a bus that stops at the museum, such as 7212, 106 or 166.",
+      "zh": "由高鐵嘉義站 2 號出口搭南院接駁車，或 7212、106、166 等停靠故宮南院的公車。"
+     },
+     "minutes": {
+      "en": "about 10–15 min",
+      "zh": "約 10–15 分鐘"
+     },
+     "fare": null
+    }
+   ]
+  },
+  "chimei": {
+   "name": {
+    "en": "Chimei Museum",
+    "zh": "奇美博物館"
+   },
+   "hub": "tainan",
+   "base": "tainan-station",
+   "official": "https://www.chimeimuseum.org/visit",
+   "maps": "Chimei Museum, Tainan",
+   "last": [
+    {
+     "text": {
+      "en": "Local train from Shalun Station (connected to HSR Tainan) to Bao'an Station.",
+      "zh": "從高鐵臺南站相連的臺鐵沙崙站，搭區間車到保安站。"
+     },
+     "minutes": null,
+     "fare": [
+      22,
+      22
+     ]
+    },
+    {
+     "text": {
+      "en": "Walk about 15 minutes to the museum. Bus H31 or Red 3 from HSR Tainan also stops at Chimei Museum.",
+      "zh": "步行約 15 分鐘到館。高鐵臺南站的 H31 快捷公車與紅 3 公車也有停靠奇美博物館。"
+     },
+     "minutes": {
+      "en": "about 15 min on foot",
+      "zh": "步行約 15 分鐘"
+     },
+     "fare": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "nmth": {
+   "name": {
+    "en": "National Museum of Taiwan History",
+    "zh": "國立臺灣歷史博物館"
+   },
+   "hub": "tainan",
+   "base": "tainan-station",
+   "official": "https://www.nmth.gov.tw/en/cp.aspx?n=4292",
+   "maps": "National Museum of Taiwan History, Tainan",
+   "last": [
+    {
+     "text": {
+      "en": "Local train from Shalun Station (connected to HSR Tainan) to Yongkang Station or Tainan Station.",
+      "zh": "從高鐵臺南站相連的臺鐵沙崙站，搭區間車到永康站或臺南站。"
+     },
+     "minutes": null,
+     "fare": null
+    },
+    {
+     "text": {
+      "en": "City bus 20 from Yongkang or bus 18 from Tainan Station. Services are infrequent, so check the return bus before you go; a taxi may be easier.",
+      "zh": "永康站轉 20 路，或臺南站轉 18 路公車。班次不多，出發前請先查回程；搭計程車可能較方便。"
+     },
+     "minutes": null,
+     "fare": null
+    }
+   ]
+  },
+  "zuojhen-fossil": {
+   "name": {
+    "en": "Tainan Zuojhen Fossil Park",
+    "zh": "臺南左鎮化石園區"
+   },
+   "hub": "tainan",
+   "base": "tainan-station",
+   "official": "https://fossil.tnc.gov.tw/",
+   "maps": "Tainan Zuojhen Fossil Park",
+   "last": [
+    {
+     "text": {
+      "en": "The park is in rural Zuojhen, about 20 km east of Tainan Station. We have not verified a bus route: check the live transit directions, or use a taxi or rental car.",
+      "zh": "園區在左鎮郊區，距臺南車站直線約 20 公里。本站尚未核對公車路線，請查看即時大眾運輸路線，或搭計程車、租車前往。"
+     },
+     "minutes": null,
+     "fare": null
+    }
+   ]
+  },
+  "nstm": {
+   "name": {
+    "en": "National Science and Technology Museum",
+    "zh": "國立科學工藝博物館"
+   },
+   "hub": "kaohsiung",
+   "base": "kaohsiung-main",
+   "official": "https://www.nstm.gov.tw/Reference/VisitorInformation/TrafficInfo.htm",
+   "maps": "National Science and Technology Museum, Kaohsiung",
+   "last": [
+    {
+     "text": {
+      "en": "Local train from Xinzuoying Station (connected to HSR Zuoying) to Science and Technology Museum Station 科工館.",
+      "zh": "從高鐵左營站相連的臺鐵新左營站，搭區間車到科工館站。"
+     },
+     "minutes": null,
+     "fare": null
+    },
+    {
+     "text": {
+      "en": "Walk to the North Hall.",
+      "zh": "步行到北館。"
+     },
+     "minutes": {
+      "en": "about 10 min on foot",
+      "zh": "步行約 10 分鐘"
+     },
+     "fare": [
+      0,
+      0
+     ]
+    }
+   ],
+   "khh": "khh>kaohsiung-main",
+   "khhLast": [
+    {
+     "text": {
+      "en": "Local train from Kaohsiung Station to Science and Technology Museum Station 科工館.",
+      "zh": "臺鐵區間車由高雄站到科工館站。"
+     },
+     "minutes": null,
+     "fare": [
+      22,
+      22
+     ]
+    },
+    {
+     "text": {
+      "en": "Walk to the North Hall.",
+      "zh": "步行到北館。"
+     },
+     "minutes": {
+      "en": "about 10 min on foot",
+      "zh": "步行約 10 分鐘"
+     },
+     "fare": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "nmmba": {
+   "name": {
+    "en": "National Museum of Marine Biology & Aquarium",
+    "zh": "國立海洋生物博物館"
+   },
+   "hub": "kaohsiung",
+   "base": "hengchun",
+   "official": "https://www.nmmba.gov.tw/cp.aspx?n=F88AE745629C8209&s=70BFA54CEA821391",
+   "maps": "National Museum of Marine Biology and Aquarium, Checheng, Pingtung",
+   "last": [
+    {
+     "text": {
+      "en": "Kenting Express bus 9189 from HSR Zuoying to the aquarium transfer stop 海生館轉運站. Allow about 2 hours for the ride to the Hengchun area.",
+      "zh": "高鐵左營站搭墾丁快線 9189 到海生館轉運站，前往恆春一帶車程約 2 小時。"
+     },
+     "minutes": {
+      "en": "about 2 hours",
+      "zh": "約 2 小時"
+     },
+     "fare": null
+    },
+    {
+     "text": {
+      "en": "Change to the Kenting Shuttle Bus Orange Line or a taxi for the last few kilometres. An overnight stay nearby is more comfortable than a day trip.",
+      "zh": "轉乘墾丁街車橘線或計程車到館。路程長，建議在附近住一晚。"
+     },
+     "minutes": null,
+     "fare": null
+    }
+   ]
+  },
+  "penghu-fossil": {
+   "name": {
+    "en": "Penghu Fossil Museum",
+    "zh": "澎湖化石館"
+   },
+   "hub": null,
+   "base": "magong",
+   "official": "https://www.penghu.gov.tw/phhcc/home.jsp?id=115",
+   "maps": "Penghu Fossil Museum, Magong",
+   "last": [],
+   "island": {
+    "en": "Penghu is an island county. Fly from Taipei Songshan, Taichung, Tainan or Kaohsiung to Magong, then take a bus, taxi or scooter to the museum in Magong City. Fares and flights change, so check with the airlines.",
+    "zh": "澎湖是離島。可由臺北松山、臺中、臺南或高雄搭國內線到馬公，再轉公車、計程車或機車到馬公市區的化石館。機票與班次請向航空公司查詢。"
+   }
+  },
+  "okinawa-churaumi": {
+   "name": {
+    "en": "Okinawa Churaumi Aquarium (Japan)",
+    "zh": "沖繩美麗海水族館（日本）"
+   },
+   "hub": null,
+   "base": null,
+   "official": "https://churaumi.okinawa/en/guide/access/",
+   "maps": "Okinawa Churaumi Aquarium",
+   "last": [],
+   "island": {
+    "en": "This aquarium is in Okinawa, Japan, not in Taiwan. From Naha Airport the museum estimates about 2 hours by car on the expressway or 3 hours by highway bus. You need to meet Japan's entry requirements.",
+    "zh": "這座水族館在日本沖繩，不在臺灣。館方估計由那霸機場走高速公路開車約 2 小時，搭高速巴士約 3 小時。入境須符合日本規定。"
+   }
+  }
+ },
+ "bases": {
+  "taipei-main": {
+   "name": {
+    "en": "near Taipei Main Station",
+    "zh": "臺北車站附近"
+   },
+   "booking": "https://www.booking.com/city/tw/t-ai-pei.html",
+   "cityName": {
+    "en": "Taipei",
+    "zh": "臺北"
+   }
+  },
+  "taichung-west": {
+   "name": {
+    "en": "in central and west Taichung",
+    "zh": "臺中西區與中區"
+   },
+   "booking": "https://www.booking.com/city/tw/tai-chung.html",
+   "cityName": {
+    "en": "Taichung",
+    "zh": "臺中"
+   }
+  },
+  "chiayi-station": {
+   "name": {
+    "en": "near Chiayi Railway Station",
+    "zh": "臺鐵嘉義站附近"
+   },
+   "booking": "https://www.booking.com/city/tw/chiayi-city.html",
+   "cityName": {
+    "en": "Chiayi",
+    "zh": "嘉義"
+   }
+  },
+  "tainan-station": {
+   "name": {
+    "en": "near Tainan Railway Station",
+    "zh": "臺鐵臺南站附近"
+   },
+   "booking": "https://www.booking.com/city/tw/tai-nan.html",
+   "cityName": {
+    "en": "Tainan",
+    "zh": "臺南"
+   }
+  },
+  "kaohsiung-main": {
+   "name": {
+    "en": "near Kaohsiung Main Station",
+    "zh": "高雄車站附近"
+   },
+   "booking": "https://www.booking.com/city/tw/kao-hsiung.html",
+   "cityName": {
+    "en": "Kaohsiung",
+    "zh": "高雄"
+   }
+  },
+  "hengchun": {
+   "name": {
+    "en": "in Hengchun, near Kenting",
+    "zh": "恆春、墾丁一帶"
+   },
+   "booking": "https://www.booking.com/region/tw/hengchun.html",
+   "cityName": {
+    "en": "Hengchun",
+    "zh": "恆春"
+   }
+  },
+  "magong": {
+   "name": {
+    "en": "in Magong, Penghu",
+    "zh": "澎湖馬公市區"
+   },
+   "booking": "https://www.booking.com/region/tw/penghu-county.html",
+   "cityName": {
+    "en": "Penghu",
+    "zh": "澎湖"
+   }
+  }
+ }
+}

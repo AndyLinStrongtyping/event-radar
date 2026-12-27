@@ -133,6 +133,22 @@ async function checkPublicApiContract(afterChecks) {
       assert.ok(themedHtml.includes(`<title>${title}`));
       assert.ok(themedHtml.includes(`rel="canonical" href="https://event-radar.example${path}"`));
     }
+    for (const path of ['/en/', '/en/explore/ocean/', '/en/explore/fossils/', '/en/explore/collections/', '/en/guides/nmmba.html']) {
+      const response = await fetch(base + path);
+      assert.equal(response.status, 200, path);
+      const html = await response.text();
+      assert.match(html, /<html lang="en">/, path);
+      assert.ok(html.includes(`rel="canonical" href="https://event-radar.example${path}"`), path);
+      assert.ok(html.includes(`hreflang="zh-Hant" href="https://event-radar.example${path.slice(3)}"`), path);
+      assert.ok(sitemapXml.includes(`https://event-radar.example${path}`), path);
+    }
+    assert.equal((await fetch(base + '/en', { redirect: 'manual' })).headers.get('location'), '/en/');
+    assert.equal((await fetch(base + '/en/explore/ocean', { redirect: 'manual' })).headers.get('location'), '/en/explore/ocean/');
+    for (const [path, type] of [['/trip.js', /javascript/], ['/visit-plan.js', /javascript/], ['/trip.css', /css/], ['/travel.json', /json/], ['/hostels.json', /json/]]) {
+      const response = await fetch(base + path);
+      assert.equal(response.status, 200, path);
+      assert.match(response.headers.get('content-type'), type);
+    }
     const indexedGuide = await fetch(base + '/guides/nmmba.html');
     assert.match(await indexedGuide.text(), /rel="canonical" href="https:\/\/event-radar\.example\/guides\/nmmba\.html"/);
     const bundlePath = html.match(/src="(\/react-assets\/[^\"]+\.js)"/)?.[1];

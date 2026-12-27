@@ -39,7 +39,8 @@ Event Radar 將多個官方來源的展覽與節目資料轉成可追溯的查�
 - 故宮南院的[當期展覽](https://south.npm.gov.tw/ExhibitionsListC003110.aspx?Pindex=1&SearchAdvanced=False&appname=Exhibition3112)與[展覽預告](https://south.npm.gov.tw/ExhibitionsListC003110.aspx?Pindex=1&SearchAdvanced=False&appname=Exhibition3111)是第三個真實來源。匯入有起訖日期的特別展覽與限期輪替展，保留官方詳情連結；無結束日的常設展與年度期程不列入搜尋。這是官方網頁同步，不是館方提供的公開 API。
 - 故宮北院[公開展覽 JSON](https://odapi.npm.gov.tw/data/open/api/v1/exhibition/current.json)與海生館[公開特展 JSON](https://www.nmmba.gov.tw/OpenData.aspx?SN=BF6D6EB9CB6876BB)已接入本機。逐筆保留原始值，分流有效、待審與略過資料；故宮按院區與展期保守篩選。海生館若日期欄空白，僅對介紹文字明載完整展期的少數紀錄，再與同筆館方詳情頁的展名及日期核對；其他紀錄仍待審，不推測為常設展。用 `npm run review -- --source nmmba` 或 `--source npm-north` 查看待審原因。
 - 首頁的「館所圖鑑」目前連到 14 篇人工編寫的介紹：十間原有博物館／美術館，加上臺中國家歌劇院、沖繩美麗海水族館、澎湖化石館與臺南左鎮化石園區。各頁的展示路線、平常開館資訊、照片來源與交通入口採人工核對，**不等於逐日開館或當期展件保證**；館方公告仍是出發前依據。臺博館、臺史博與科教館的近期特展尚未接入資料庫；沖繩與兩座化石館目前也只有靜態導覽。見[來源盤點](docs/sources.md)、[開館時間](docs/opening-hours.md)與[照片署名](web/photo-credits.html)。
-- 導覽頁的地圖入口可選出發地，開啟外部路線；本站不計算即時車程、票價或最佳路線，也不儲存輸入地點。
+- 導覽頁的地圖入口可選出發地，開啟外部路線；也不儲存輸入地點。交通與住宿區塊另列人工核對的大眾運輸步驟與單程票價，以及觀光署登記的附近背包旅館；不提供即時車程、空房或房價。
+- 英文版位於 `/en/`，涵蓋首頁搜尋、票務、14 篇導覽與三個主題頁。展名翻譯由人工維護，見 [ER-120](docs/technical-decisions.md)。
 - 奇美公開特展頁已有**本機可執行的每週變更檢查**（`npm run check:chimei`）。該檢查與文化部補充匯入互相獨立；前者比對官網初始 HTML 明確列出的連結及已知特展詳情的展名／展期，後者只納入能通過官網逐筆核對的文化部資料，兩者都不保證完整奇美展覽清單。**奇美來源的**線上排程尚未啟用。
 - 2026-10-24 核對奇美館方詳情後，將《埃及之王：法老》保存於 `data/chimei-curated-exhibitions.json` 並以人工來源匯入正式資料庫。這只修復一筆已知漏展，不代表奇美已自動同步或完整收錄；重跑前須再次核對官網。
 

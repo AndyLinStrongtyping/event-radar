@@ -2,8 +2,9 @@ const backToTop = document.createElement('button');
 backToTop.className = 'back-to-top';
 backToTop.type = 'button';
 backToTop.hidden = true;
-backToTop.setAttribute('aria-label', '回到頂部');
-backToTop.title = '回到頂部';
+const backToTopLabel = document.documentElement.lang === 'en' ? 'Back to top' : '回到頂部';
+backToTop.setAttribute('aria-label', backToTopLabel);
+backToTop.title = backToTopLabel;
 backToTop.innerHTML = '<span aria-hidden="true">↑</span>';
 document.body.append(backToTop);
 

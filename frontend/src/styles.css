@@ -91,3 +91,6 @@ body[data-theme="fossils"] .fossil-ridge{background:linear-gradient(#d9c8a6 0%,#
 .atlas-home-link{display:inline-block;border:1px solid #ae8c55;padding:12px 20px;color:#70522e;margin:0 0 28px;text-underline-offset:4px}
 
 .exhibit-card-head{padding-right:44px}.ending-soon{color:#a3401f}.official-fallback{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center}.official-fallback a{color:inherit}.ticket-unavailable{margin:0 0 24px}
+
+.lang-switch{flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;border:1px solid #c6a56d;color:#f0d39c;padding:.2rem .9rem;text-decoration:none;font-size:.85rem;font-weight:700}.lang-switch:hover{background:#c6a56d;color:#16221f}
+@media(max-width:760px){.site-header nav{order:3}}

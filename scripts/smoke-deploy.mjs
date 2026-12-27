@@ -48,6 +48,11 @@ for (const path of ['/performances?limit=1', '/marine-programmes?limit=1']) {
   assert.ok(Array.isArray(data.items), `${path} 清單格式不符`);
 }
 await get('/guides/nmmba.html', /text\/html/);
+for (const path of ['/en/', '/en/explore/ocean/', '/en/guides/nmmba.html']) {
+  assert.match(await (await get(path, /text\/html/)).text(), /<html lang="en">/, `${path} 不是英文頁`);
+}
+const hostels = await (await get('/hostels.json', /application\/json/)).json();
+assert.ok(Object.values(hostels.areas).some((area) => area.hostels.length), '旅宿清單是空的');
 await get('/assets/fossil-penghu-crocodile-gov.jpg', /image\/jpeg/);
 await get('/assets/atlas-beluga-3d-aged-v2.webp', /image\/webp/);
 await get('/assets/atlas-mummy.webp', /image\/webp/);

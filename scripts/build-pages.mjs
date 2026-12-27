@@ -13,15 +13,16 @@ const canonical = process.env.VITE_CANONICAL_URL?.trim() || null;
 
 await cp(`${root}web/assets`, `${out}assets`, { recursive: true });
 await mkdir(`${out}guides`, { recursive: true });
+await mkdir(`${out}en/guides`, { recursive: true });
 const pages = ['photo-credits.html', 'privacy.html',
-  ...(await readdir(`${root}web/guides`)).filter((name) => name.endsWith('.html')).map((name) => `guides/${name}`)];
+  ...(await readdir(`${root}web/guides`)).filter((name) => name.endsWith('.html')).flatMap((name) => [`guides/${name}`, `en/guides/${name}`])];
 for (const page of pages) {
   await writeFile(`${out}${page}`, rewriteForBase(await readFile(`${root}web/${page}`, 'utf8'), base, canonical, page));
 }
 await writeFile(`${out}styles.css`, (await readFile(`${root}web/styles.css`, 'utf8'))
   .replace(/url\((['"]?)\/(?!\/)/g, `url($1${base}`));
-for (const file of ['transport.js', 'back-to-top.js']) await cp(`${root}web/${file}`, `${out}${file}`);
-await cp(`${root}data/chimei-activities.json`, `${out}chimei-activities.json`);
+for (const file of ['transport.js', 'back-to-top.js', 'trip.js', 'trip.css', 'visit-plan.js']) await cp(`${root}web/${file}`, `${out}${file}`);
+for (const file of ['chimei-activities.json', 'travel.json', 'hostels.json']) await cp(`${root}data/${file}`, `${out}${file}`);
 
 async function exportFromDatabase() {
   const port = 4398;
@@ -65,6 +66,9 @@ for (const [label, load] of [['資料庫', process.env.DATABASE_URL ? exportFrom
   } catch (error) { process.stderr.write(`${label}備份無法取得：${error instanceof Error ? error.message : error}\n`); }
 }
 if (snapshot) {
+  const { items } = JSON.parse(await readFile(`${root}data/exhibition-names-en.json`, 'utf8'));
+  const missing = snapshot.exhibitions.filter((row) => !row.isSample && row.exhibitionStatus !== 'ended' && !Object.hasOwn(items, row.title));
+  if (missing.length) process.stderr.write(`::warning::英文版尚無展名：${missing.map((row) => row.title).join('；')}\n`);
   await writeFile(`${out}snapshot.json`, JSON.stringify(snapshot));
   process.stdout.write(`已寫入 ${snapshot.exhibitions.length} 筆展覽備份（${snapshot.generatedAt}）。\n`);
 } else process.stderr.write('::warning::沒有可用的展覽資料備份；後端中斷時頁面只會提供館方連結。\n');

@@ -32,6 +32,15 @@ jobs:
           node-version: '24'
       - name: 安裝依賴
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 更新合法旅宿清單（觀光署開放資料）
+        # The list keeps its previous published version when the register is unreachable or looks incomplete.
+        run: |
+          npm run refresh:hostels || {
+            echo '::warning::旅宿登記資料無法更新，沿用上一版。'
+            curl -fsS --max-time 20 -o /tmp/hostels.json https://andylinstrongtyping.github.io/event-radar/hostels.json \
+              && node -e "if(!JSON.parse(require('fs').readFileSync('/tmp/hostels.json')).areas)process.exit(1)" \
+              && cp /tmp/hostels.json data/hostels.json || true
+          }
       - name: 建置 GitHub Pages 前端
         env:
           VITE_BASE_PATH: /event-radar/
