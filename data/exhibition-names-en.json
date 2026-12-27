@@ -1,0 +1,236 @@
+{
+ "note": "官方原題已含英文才標 official；其餘為本站翻譯。以展名對應，新展未收錄時顯示中文原名。",
+ "checkedOn": "2026-12-27",
+ "items": {
+  "大英博物館鉅獻《埃及之王：法老》": {
+   "en": "Pharaoh: King of Egypt, from the British Museum",
+   "official": false,
+   "where": "Special Exhibition Hall"
+  },
+  "「海盜傳說」特展": {
+   "en": "Pirate Legends",
+   "official": false,
+   "where": "Coral Kingdom Pavilion, 2F"
+  },
+  "「南藍繫語-潛進珊瑚海」海底實境特展": {
+   "en": "Diving into the Coral Sea: an immersive undersea exhibition",
+   "official": false,
+   "where": "Coral Kingdom Pavilion, 2F"
+  },
+  "重返海洋特展": {
+   "en": "Return to the Ocean",
+   "official": false,
+   "where": "World Waters Pavilion, 3F"
+  },
+  "SEA YOU《海洋的見證與再造》": {
+   "en": "SEA YOU: Witnessing and Remaking the Ocean",
+   "official": false,
+   "where": "Coral Kingdom exit corridor and Visitor Center lobby"
+  },
+  "《海洋性別變奏曲》特展": {
+   "en": "Variations on Sex and Gender in the Ocean",
+   "official": false,
+   "where": "Coral Kingdom Pavilion, 2F"
+  },
+  "有影在反毒": {
+   "en": "Taking a Stand against Drugs",
+   "official": false,
+   "where": "Sunlight Corridor"
+  },
+  "看見你我他牠它：健康一體的行動密碼": {
+   "en": "One Health: You, Me, Animals and the Environment",
+   "official": false,
+   "where": "Global Environment Hall, 1F, Special Exhibition Room 1"
+  },
+  "碳鎖未來：碳捕捉、應用與封存": {
+   "en": "Locking Carbon Away: Carbon Capture, Utilization and Storage",
+   "official": false,
+   "where": "Global Environment Hall, 1F"
+  },
+  "和熱共榮：人、環境與地熱的永續對話": {
+   "en": "Thriving with Heat: People, the Environment and Geothermal Energy",
+   "official": false,
+   "where": "Global Environment Hall, 1F, Special Exhibition Room 2"
+  },
+  "一天、一年與一輩子：許蒼澤的鹿城拾影": {
+   "en": "A Day, a Year, a Lifetime: Hsu Tsang-tse's Photographs of Lukang",
+   "official": false,
+   "where": "Human Cultures Hall, 1F, Special Exhibition Room 3"
+  },
+  "微光寄旅-第九屆科學攝影展": {
+   "en": "Journeys in Faint Light: the 9th Scientific Photography Exhibition",
+   "official": false,
+   "where": "Human Cultures Hall, 2F corridor"
+  },
+  "看見典範-臺灣科研創新與成就": {
+   "en": "Role Models: Innovation and Achievement in Taiwan's Scientific Research",
+   "official": false,
+   "where": "Global Environment Hall, 1F"
+  },
+  "流働的埊": {
+   "en": "Moving Land",
+   "official": false,
+   "where": "Life Science Hall, 1F, Special Exhibition Room 4, and Sunlight Corridor"
+  },
+  "聖誕．紅妝花展": {
+   "en": "Christmas in Red: Flower Show",
+   "official": false,
+   "where": "Botanical Garden, Special Exhibition Room"
+  },
+  "埔原新頁:平埔原住民族復權": {
+   "en": "A New Page for the Plains: Restoring the Rights of the Pingpu Indigenous Peoples",
+   "official": false,
+   "where": "Global Environment Hall, 1F"
+  },
+  "《龍藏經》：皇權・信仰・藝術的盛世交響 (I) (II)": {
+   "en": "The Kangxi Tibetan Dragon Sutra: Imperial Power, Faith and Art (I) (II)",
+   "official": false,
+   "where": "Main Exhibition Building, Galleries 103 and 104"
+  },
+  "匯流1950：新入藏文物風華": {
+   "en": "Confluence 1950: Highlights of New Acquisitions",
+   "official": false,
+   "where": "Main Exhibition Building, Gallery 304"
+  },
+  "養心：巨幅名作展": {
+   "en": "Nourishing the Mind: Oversized Masterpieces",
+   "official": false,
+   "where": "Main Exhibition Building, Gallery 202"
+  },
+  "真知灼見：美感原則與書法欣賞": {
+   "en": "A Discerning Eye: Principles of Beauty in Calligraphy",
+   "official": false,
+   "where": "Main Exhibition Building, Galleries 204 and 206"
+  },
+  "物華再現：文物保存修復": {
+   "en": "Splendour Restored: Conserving Museum Objects",
+   "official": false,
+   "where": "Main Exhibition Building, Galleries 105 and 107"
+  },
+  "國寶聚焦 2026-III": {
+   "en": "National Treasures in Focus 2026-III",
+   "official": false,
+   "where": "Main Exhibition Building, Gallery 208"
+  },
+  "獨具慧眼：美感原則與繪畫欣賞": {
+   "en": "An Eye for Painting: Principles of Beauty in Painting",
+   "official": false,
+   "where": "Main Exhibition Building, Galleries 210 and 212"
+  },
+  "乾清宮尋寶—破解天字號玉器密碼": {
+   "en": "Treasure Hunt in the Palace of Heavenly Purity: Decoding the Jades",
+   "official": false,
+   "where": "Gallery S201, 2F"
+  },
+  "妙色—清代金銀飾件特展": {
+   "en": "Wondrous Hues: Gold and Silver Ornaments of the Qing Dynasty",
+   "official": false,
+   "where": "Gallery S201, 2F"
+  },
+  "天團降臨：藝術中的仙佛組合 (人氣國寶展2026-III)": {
+   "en": "Heavenly Ensembles: Groups of Immortals and Buddhas in Art (Popular National Treasures 2026-III)",
+   "official": false,
+   "where": "Gallery S302, 3F"
+  },
+  "天團降臨：藝術中的仙佛組合 (人氣國寶展2026-IV)": {
+   "en": "Heavenly Ensembles: Groups of Immortals and Buddhas in Art (Popular National Treasures 2026-IV)",
+   "official": false,
+   "where": "Gallery S302, 3F"
+  },
+  "穿越喜瑪拉雅：從恆河到雪域的藝術行旅": {
+   "en": "Across the Himalayas: an Artistic Journey from the Ganges to the Land of Snows",
+   "official": false,
+   "where": "Gallery S101, 1F"
+  },
+  "漁樂圖──知漁之樂特展": {
+   "en": "Pleasures of Fishing: Fishermen in Chinese Painting",
+   "official": false,
+   "where": "Gallery S203, 2F"
+  },
+  "織光顯影：亞洲織品的物質交流與故事流轉": {
+   "en": "Woven Light: Material Exchange and Stories in Asian Textiles",
+   "official": false,
+   "where": "Gallery S304, 3F"
+  },
+  "彩虹童畫親子樂園特展": {
+   "en": "Rainbow Storybook Family Playground",
+   "official": false,
+   "where": "B1"
+  },
+  "第六屆「唐獎榮耀展」": {
+   "en": "6th Tang Prize Exhibition",
+   "official": false,
+   "where": "1F"
+  },
+  "第七屆唐獎榮耀展": {
+   "en": "7th Tang Prize Exhibition",
+   "official": false,
+   "where": "1F"
+  },
+  "Next Power氫能站特展": {
+   "en": "Next Power: Hydrogen Energy Station",
+   "official": false,
+   "where": "1F"
+  },
+  "熱雪天堂兒童滑雪樂園3.0特展": {
+   "en": "Snow Paradise 3.0: Children's Indoor Ski Park",
+   "official": false,
+   "where": "B1"
+  },
+  "儀相萬千：量測儀器特展": {
+   "en": "A World of Instruments: the Art of Measurement",
+   "official": false,
+   "where": "2F"
+  },
+  "明心:慈濟心靈史詩 | journey to enlightenment特展": {
+   "en": "Journey to Enlightenment",
+   "official": true,
+   "where": "2F"
+  },
+  "船之所向-探索船舶；遊艇與海洋科技的航行展": {
+   "en": "Where Ships Sail: Vessels, Yachts and Marine Technology",
+   "official": false,
+   "where": "B1"
+  },
+  "與我有關的氣候變遷—熱調適": {
+   "en": "Climate Change and Me: Adapting to Heat",
+   "official": false,
+   "where": "B1"
+  },
+  "哈囉！我有問題：微生物與抗藥性的大小事": {
+   "en": "Hello, I Have a Question: Microbes and Antimicrobial Resistance",
+   "official": false,
+   "where": "6F"
+  },
+  "動物王國大探險展-比薩大學自然史博物館 高雄站": {
+   "en": "Animal Kingdom Adventure, from the Natural History Museum of the University of Pisa (Kaohsiung)",
+   "official": false,
+   "where": "2F"
+  },
+  "中華民國第二十二屆國際版畫雙年展": {
+   "en": "22nd International Print Biennial, Taiwan",
+   "official": false,
+   "where": "Galleries 101 and 202"
+  },
+  "「文字跑進作品裡了!」2026藝術教育展": {
+   "en": "Words Have Run into the Artworks! 2026 Art Education Exhibition",
+   "official": false,
+   "where": "Educational Exhibition Space, B1"
+  },
+  "Mrahul Tminun．共織．Co-Weaving：2026亞洲藝術雙年展": {
+   "en": "Mrahul Tminun: Co-Weaving. 2026 Asian Art Biennial",
+   "official": true,
+   "where": "Galleries 102–107 and 202, plus public areas indoors and outdoors"
+  },
+  "聲築幻影．臺灣：以眼傾聽，以耳凝視─比爾．豐塔納": {
+   "en": "Bill Fontana: Sound Visions of Taiwan. Listening with the Eyes, Gazing with the Ears",
+   "official": false,
+   "where": "U-108 SPACE"
+  },
+  "「心計／心悸：安妮特．梅薩潔 Mind Games: Annette Messager」": {
+   "en": "Mind Games: Annette Messager",
+   "official": true,
+   "where": "Gallery 101"
+  }
+ }
+}

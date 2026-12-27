@@ -1,0 +1,476 @@
+{
+ "source": "https://data.gov.tw/dataset/73280",
+ "sourceUpdatedAt": "2026-12-25T18:31:14.000Z",
+ "checkedAt": "2026-12-27T07:35:13.625Z",
+ "areas": {
+  "taipei-main": {
+   "from": "Taipei Main Station",
+   "fromZh": "臺北車站",
+   "total": 38,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_019856",
+     "name": "GOMAN STATION HOSTEL",
+     "nameZh": "果芒驛站旅店",
+     "address": "23F.-18, No.50, Sec. 1, Zhongxiao W. Rd., Zhongzheng Dist., Taipei City 100, Taiwan (R.O.C.)",
+     "addressZh": "臺北市中正區忠孝西路一段50號23樓之18",
+     "licence": "臺北市旅館655號",
+     "website": "https://mango-hotel.com/",
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_015796",
+     "name": "Taiwan Youth hostel",
+     "nameZh": "台灣青旅",
+     "address": "B1, No.11, Qingdao W. Rd., Zhongzheng Dist., Taipei City 100, Taiwan (R.O.C.)",
+     "addressZh": "臺北市中正區青島西路11號地下1樓",
+     "licence": "臺北市旅館584號",
+     "website": null,
+     "km": 0.3
+    },
+    {
+     "id": "Hotel_A15010000H_017216",
+     "name": "Old Door Hostel",
+     "nameZh": "門埕青旅",
+     "address": "No.10, Ln. 21, Zhengzhou Rd., Datong Dist., Taipei City 103, Taiwan (R.O.C.)",
+     "addressZh": "臺北市大同區鄭州路21巷10號(1至3樓)",
+     "licence": "臺北市旅館671號",
+     "website": null,
+     "km": 0.3
+    },
+    {
+     "id": "Hotel_A15010000H_026287",
+     "name": "plain stay hostel",
+     "nameZh": "配普特行旅",
+     "address": "No. 4, Ln. 21, Zhengzhou Rd., Datong Dist., Taipei City 103, Taiwan (R.O.C.)",
+     "addressZh": "臺北市大同區鄭州路21巷4號(1樓至3樓)",
+     "licence": "臺北市旅館709號",
+     "website": null,
+     "km": 0.3
+    },
+    {
+     "id": "Hotel_A15010000H_036000",
+     "name": "Just Live Inn",
+     "nameZh": "享住青旅",
+     "address": "B1., No. 8, Guanqian Rd., Zhongzheng Dist., Taipei City",
+     "addressZh": "臺北市中正區館前路8號地下1層",
+     "licence": "臺北市旅館798號",
+     "website": null,
+     "km": 0.3
+    },
+    {
+     "id": "Hotel_A15010000H_018076",
+     "name": "star hostel",
+     "nameZh": "信星旅館",
+     "address": "5F., No.50~ No.50-11,4F., No.48~ No.48-11, Huayin St., Datong Dist., Taipei City 103, Taiwan (R.O.C.",
+     "addressZh": "臺北市大同區華陰街48號至48之11號4樓、50號至50之11號5樓",
+     "licence": "臺北市旅館467號",
+     "website": null,
+     "km": 0.4
+    }
+   ]
+  },
+  "taichung-west": {
+   "from": "the National Museum of Natural Science",
+   "fromZh": "科博館",
+   "total": 12,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_025825",
+     "name": "Star Hostel Taichung Parklane",
+     "nameZh": "誠星旅館",
+     "address": "14~15F., No. 68, Gongyi Rd., West Dist., Taichung City 403, Taiwan (R.O.C.)",
+     "addressZh": "臺中市西區公益路68號14~15樓",
+     "licence": "臺中市旅館451號",
+     "website": null,
+     "km": 0.7
+    },
+    {
+     "id": "Hotel_A15010000H_000831",
+     "name": "Stray Birds Hostel",
+     "nameZh": "草悟道漂鳥青年旅館",
+     "address": "7F, No.201, Gongyi Rd., West Dist., Taichung City 403, Taiwan (R.O.C.)",
+     "addressZh": "臺中市西區公益路201號4~7樓",
+     "licence": "臺中市旅館414號",
+     "website": null,
+     "km": 1.1
+    },
+    {
+     "id": "Hotel_A15010000H_026497",
+     "name": "Earthdope Hostel",
+     "nameZh": "地表最潮文旅",
+     "address": "No. 356, Minsheng Rd., West Dist., Taichung City 403, Taiwan (R.O.C.)",
+     "addressZh": "臺中市西區民生路356號2樓、358號2樓、360號2樓、362號2樓、368巷2弄6號2樓、368巷2弄8號2樓、368巷2弄9號2樓、368巷2弄10號、368巷2弄11號2樓、368巷2弄12號、368巷",
+     "licence": "臺中市旅館458號",
+     "website": null,
+     "km": 1.5
+    },
+    {
+     "id": "Hotel_A15010000H_003096",
+     "name": "FULLER HOSTEL",
+     "nameZh": "圖格旅旅館",
+     "address": "No.339, Chenggong Rd., Central Dist., Taichung City 400, Taiwan (R.O.C.)",
+     "addressZh": "臺中市中區成功路339號",
+     "licence": "臺中市旅館433號",
+     "website": null,
+     "km": 1.7
+    },
+    {
+     "id": "Hotel_A15010000H_019873",
+     "name": "Happy Inn Hostel",
+     "nameZh": "快樂腳旅棧",
+     "address": "No.185, Sec. 1, Zhonghua Rd., Central Dist., Taichung City 400, Taiwan (R.O.C.)",
+     "addressZh": "臺中市中區中華路一段185號9樓之1至9樓之16、10樓之1至10樓之17",
+     "licence": "臺中市旅館371號",
+     "website": null,
+     "km": 1.7
+    },
+    {
+     "id": "Hotel_A15010000H_026822",
+     "name": "Leaf Green Hostel - One Middle School Building",
+     "nameZh": "葉綠宿-一中館",
+     "address": "No. 89-1, Sec. 1, Shuangshi Rd., North Dist., Taichung City 404, Taiwan (R.O.C.)",
+     "addressZh": "臺中市北區北區雙十路一段89-1號",
+     "licence": "臺中市旅館463號",
+     "website": null,
+     "km": 2.3
+    }
+   ]
+  },
+  "chiayi-station": {
+   "from": "Chiayi Railway Station",
+   "fromZh": "臺鐵嘉義站",
+   "total": 8,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_027386",
+     "name": "Funtimehostel",
+     "nameZh": "日光輕旅 晃拾光",
+     "address": "No. 655, Zhongzheng Rd., East Dist., Chiayi City 600, Taiwan (R.O.C.)",
+     "addressZh": "嘉義市西區中正路655號",
+     "licence": "嘉義市旅館115號",
+     "website": null,
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_034000",
+     "name": "Take a walk hostel",
+     "nameZh": "走路回家背包客棧民宿",
+     "address": "No. 612, Zhongshan Rd., West Dist., Chiayi City 600 , Taiwan (R.O.C.)",
+     "addressZh": "嘉義市西區中山路612號",
+     "licence": "嘉義市民宿015號",
+     "website": null,
+     "km": 0.3
+    },
+    {
+     "id": "Hotel_A15010000H_031661",
+     "name": "Chiayi Petite Hostel",
+     "nameZh": "嘉義小青旅",
+     "address": "No. 460, Linsen W. Rd., West Dist., Chiayi City 600 , Taiwan (R.O.C.)",
+     "addressZh": "嘉義市西區林森西路460號",
+     "licence": "嘉義市民宿009號",
+     "website": "https://www.chiayipetitehostel.com.tw/",
+     "km": 0.4
+    },
+    {
+     "id": "Hotel_A15010000H_028196",
+     "name": "Travelers Plus",
+     "nameZh": "客旅家嘉義國際青年旅館",
+     "address": "No. 445, Zhongzheng Rd., West Dist., Chiayi City 600, Taiwan (R.O.C.)",
+     "addressZh": "嘉義市西區中正路445號",
+     "licence": "嘉義市旅館116號",
+     "website": null,
+     "km": 0.7
+    },
+    {
+     "id": "Hotel_A15010000H_038065",
+     "name": "KM hostel",
+     "nameZh": "距離輕旅",
+     "address": "No. 27, Zhongyang 2nd Market, West Dist., Chiayi City 600013, Taiwan (R.O.C.)",
+     "addressZh": "嘉義市東區中央第二商場27號",
+     "licence": "嘉義市民宿027號",
+     "website": null,
+     "km": 0.8
+    },
+    {
+     "id": "Hotel_A15010000H_038066",
+     "name": "KM hostel",
+     "nameZh": "KM hostel",
+     "address": "No. 28, Zhongyang 2nd Market, West Dist., Chiayi City 600013, Taiwan (R.O.C.)",
+     "addressZh": "嘉義市東區中央第二商場28號",
+     "licence": "嘉義市民宿029號",
+     "website": null,
+     "km": 0.8
+    }
+   ]
+  },
+  "tainan-station": {
+   "from": "Tainan Railway Station",
+   "fromZh": "臺鐵臺南站",
+   "total": 32,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_027302",
+     "name": "yóu mǒu hostel",
+     "nameZh": "有某行旅",
+     "address": "No. 3, Ln. 48, Fubei St., North Dist., Tainan City 704, Taiwan (R.O.C.)",
+     "addressZh": "臺南市北區富北街48巷3號",
+     "licence": "臺南市民宿426號",
+     "website": null,
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_023064",
+     "name": "Journey Hostel",
+     "nameZh": "掘旅青年旅舍",
+     "address": "No. 161, Yule St., East Dist., Tainan City 701, Taiwan (R.O.C.)",
+     "addressZh": "臺南市東區育樂街161號",
+     "licence": "臺南市旅館333號",
+     "website": null,
+     "km": 0.4
+    },
+    {
+     "id": "Hotel_A15010000H_037197",
+     "name": "Tong Hao Hostel",
+     "nameZh": "同好青旅",
+     "address": "No. 37, Ln. 141, Yule St., East Dist., Tainan City , Taiwan (R.O.C.)",
+     "addressZh": "臺南市東區育樂街141巷37號",
+     "licence": "臺南市民宿803號",
+     "website": null,
+     "km": 0.4
+    },
+    {
+     "id": "Hotel_A15010000H_009839",
+     "name": "Neat Hostel",
+     "nameZh": "新東亞旅埕",
+     "address": "No.45, Ln. 68, Chenggong Rd., North Dist., Tainan City 704, Taiwan (R.O.C.)",
+     "addressZh": "臺南市北區成功路68巷45號",
+     "licence": "臺南市民宿180號",
+     "website": null,
+     "km": 0.6
+    },
+    {
+     "id": "Hotel_A15010000H_026438",
+     "name": "Wangs Hostel",
+     "nameZh": "旺斯民宿",
+     "address": "No. 2-1, Ln. 108, Weimin St., West Central Dist., Tainan City 700, Taiwan (R.O.C.)",
+     "addressZh": "臺南市中西區衛民街108巷2號之1",
+     "licence": "臺南市民宿387號",
+     "website": null,
+     "km": 0.6
+    },
+    {
+     "id": "Hotel_A15010000H_027444",
+     "name": "QUIET HOSTEL-Minquan Inn",
+     "nameZh": "清淨背包客棧",
+     "address": "No. 244, Sec. 1, Minquan Rd., West Central Dist., Tainan City 700, Taiwan (R.O.C.)",
+     "addressZh": "臺南市中西區民權路一段244號",
+     "licence": "臺南市民宿432號",
+     "website": null,
+     "km": 0.7
+    }
+   ]
+  },
+  "kaohsiung-main": {
+   "from": "Kaohsiung Main Station",
+   "fromZh": "高雄車站",
+   "total": 16,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_006250",
+     "name": "AHIRUYAH Guest House in Kaohsiung",
+     "nameZh": "六合社中鴨家青年旅館",
+     "address": "5F,No.158,Liuhe 1st Rd,Xinxing District, KaohsiungCity 800,Taiwan(R.O.C)",
+     "addressZh": "高雄市新興區六合一路158號5樓",
+     "licence": "高雄市旅館456號",
+     "website": null,
+     "km": 0.7
+    },
+    {
+     "id": "Hotel_A15010000H_011991",
+     "name": "Let's hostel",
+     "nameZh": "小承輕旅",
+     "address": "1F., No.145, Zhongshan 1st Rd., Xinxing Dist., Kaohsiung City 800, Taiwan (R.O.C.)",
+     "addressZh": "高雄市新興區中山一路145號1至4樓",
+     "licence": "高雄市旅館504號",
+     "website": null,
+     "km": 0.8
+    },
+    {
+     "id": "Hotel_A15010000H_000034",
+     "name": "Trip GG Hostel",
+     "nameZh": "旅聚居青年旅舍",
+     "address": "6F., No.117, Zhongshan 1st Rd., Xinxing Dist., Kaohsiung City 800, Taiwan (R.O.C.)",
+     "addressZh": "高雄市新興區中山一路117號6樓",
+     "licence": "高雄市旅館472號",
+     "website": null,
+     "km": 0.9
+    },
+    {
+     "id": "Hotel_A15010000H_006190",
+     "name": "Master Chitow Hostel",
+     "nameZh": "遊大俠旅店",
+     "address": "1~4F., No.128, Zhongzheng 3rd Rd., Xinxing Dist., Kaohsiung City 800, Taiwan (R.O.C.)",
+     "addressZh": "高雄市新興區中正三路128號",
+     "licence": "高雄市旅館533號",
+     "website": null,
+     "km": 0.9
+    },
+    {
+     "id": "Hotel_A15010000H_021943",
+     "name": "Knock Knock Hostel",
+     "nameZh": "敲敲門青旅",
+     "address": "No. 8, Ln. 7, Chaha’er 2nd St., Sanmin Dist., Kaohsiung City 807, Taiwan (R.O.C.)",
+     "addressZh": "高雄市三民區察哈爾二街7巷8號",
+     "licence": "高雄市旅館536號",
+     "website": "https://www.facebook.com/knockknockhostel/?epa=SEARCH_BOX",
+     "km": 0.9
+    },
+    {
+     "id": "Hotel_A15010000H_000073",
+     "name": "paperplane hostel",
+     "nameZh": "紙飛機青年旅館",
+     "address": "10F., No.287, Bo’ai 1st Rd., Sanmin Dist., Kaohsiung City 807, Taiwan (R.O.C.)",
+     "addressZh": "高雄市三民區博愛一路287號10樓",
+     "licence": "高雄市旅館497號",
+     "website": null,
+     "km": 1.1
+    }
+   ]
+  },
+  "hengchun": {
+   "from": "Hengchun Old Town",
+   "fromZh": "恆春古城",
+   "total": 24,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_017431",
+     "name": "Hengchun Art Hostel",
+     "nameZh": "恆春老街文化旅社",
+     "address": "No.41, Zhongshan Rd., Hengchun Township, Pingtung County 946, Taiwan (R.O.C.)",
+     "addressZh": "屏東縣恆春鎮中山路41號",
+     "licence": "屏東縣旅館121號",
+     "website": null,
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_029759",
+     "name": "Mu Xin Hostel",
+     "nameZh": "慕昕會館",
+     "address": "No. 2-1, Ln. 2, Nanmen Rd., Hengchun Township, Pingtung County 946002 , Taiwan (R.O.C.)",
+     "addressZh": "屏東縣恆春鎮南門路2巷2-1號",
+     "licence": "屏東縣民宿1077號",
+     "website": null,
+     "km": 0.4
+    },
+    {
+     "id": "Hotel_A15010000H_036828",
+     "name": "Crazy Diver Hostel",
+     "nameZh": "瘋潛客民宿",
+     "address": "No. 12, Aly. 11, Ln. 33, Hengxi Rd., Hengchun Township, Pingtung County 946002 , Taiwan (R.O.C.)",
+     "addressZh": "屏東縣恆春鎮恆西路33巷11弄12號",
+     "licence": "屏東縣民宿1527號",
+     "website": null,
+     "km": 0.4
+    },
+    {
+     "id": "Hotel_A15010000H_022084",
+     "name": "J's hostel",
+     "nameZh": "仁旅宿",
+     "address": "No. 107, Ximen Rd., Hengchun Township, Pingtung County 946, Taiwan (R.O.C.)",
+     "addressZh": "屏東縣恆春鎮西門路107號",
+     "licence": "屏東縣民宿848號",
+     "website": null,
+     "km": 0.5
+    },
+    {
+     "id": "Hotel_A15010000H_026213",
+     "name": "Hao Haizi Backpacking",
+     "nameZh": "好海子背包旅宿",
+     "address": "No. 19, Ln. 194, Hengnan Rd., Hengchun Township, Pingtung County 946, Taiwan (R.O.C.)",
+     "addressZh": "屏東縣恆春鎮恆南路194巷19號",
+     "licence": "屏東縣民宿935號",
+     "website": null,
+     "km": 0.5
+    },
+    {
+     "id": "Hotel_A15010000H_017593",
+     "name": "cian shuei lan bei bao ke jhan",
+     "nameZh": "淺水藍背包客棧",
+     "address": "No.30, Ln. 41, Shengbei Rd., Hengchun Township, Pingtung County 946, Taiwan (R.O.C.)",
+     "addressZh": "屏東縣恆春鎮網紗里19鄰環城北路292號",
+     "licence": "屏東縣民宿522號",
+     "website": null,
+     "km": 0.6
+    }
+   ]
+  },
+  "magong": {
+   "from": "central Magong",
+   "fromZh": "馬公市區",
+   "total": 11,
+   "hostels": [
+    {
+     "id": "Hotel_A15010000H_026872",
+     "name": "Nice Hostel",
+     "nameZh": "好美背包客民宿",
+     "address": "No. 6, Qiming St., Magong City, Penghu County 880, Taiwan (R.O.C.)",
+     "addressZh": "澎湖縣馬公市啟明里2鄰啟明街6號",
+     "licence": "澎湖縣民宿954號",
+     "website": null,
+     "km": 0.1
+    },
+    {
+     "id": "Hotel_A15010000H_006811",
+     "name": "Corner Hostel",
+     "nameZh": "轉角公寓民宿",
+     "address": "No.13, Zhongxing Rd., Magong City, Penghu County 880, Taiwan (R.O.C.)",
+     "addressZh": "澎湖縣馬公市重慶里中興路13號",
+     "licence": "澎湖縣民宿225號",
+     "website": null,
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_017139",
+     "name": "go home backpackers II",
+     "nameZh": "回家背包客棧二館民宿",
+     "address": "No.3, Ln. 3, Zhongshan Rd., Magong City, Penghu County 880, Taiwan (R.O.C.)",
+     "addressZh": "澎湖縣馬公市啟明里19鄰中山路3巷3號",
+     "licence": "澎湖縣民宿623號",
+     "website": null,
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_027240",
+     "name": "PH HOSTEL",
+     "nameZh": "平湖窩行旅",
+     "address": "No. 22, Zhongxing Rd., Magong City, Penghu County 880, Taiwan (R.O.C.)",
+     "addressZh": "澎湖縣馬公市澎湖縣馬公市重慶里7鄰中興路22號",
+     "licence": "澎湖縣旅館065號",
+     "website": null,
+     "km": 0.2
+    },
+    {
+     "id": "Hotel_A15010000H_021383",
+     "name": "EMPRESS HOSTEL",
+     "nameZh": "帝后民宿",
+     "address": "No.3-5, Ln. 200, Zhonghua Rd., Magong City, Penghu County 880, Taiwan (R.O.C.)",
+     "addressZh": "澎湖縣馬公市陽明里中華路200巷3之5號",
+     "licence": "澎湖縣民宿224號",
+     "website": null,
+     "km": 1.2
+    },
+    {
+     "id": "Hotel_A15010000H_010322",
+     "name": "travel hostel",
+     "nameZh": "旅行者背包客棧民宿",
+     "address": "No.25, Aly. 32, Ln. 3, Xiwei, Magong City, Penghu County 880, Taiwan (R.O.C.)",
+     "addressZh": "澎湖縣馬公市西衛里23鄰五福路3巷32弄25號",
+     "licence": "澎湖縣民宿547號",
+     "website": null,
+     "km": 1.8
+    }
+   ]
+  }
+ }
+}

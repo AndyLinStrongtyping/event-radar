@@ -25,7 +25,7 @@ function ThemePage({ kind }: { kind: 'ocean' | 'fossils' | 'collections' }) {
     <header className="site-header"><div className="header-inner">
       <a className="brand" href={appUrl()} aria-label="展館雷達首頁"><span className="brand-glyph">✧</span><span>展館 <b>雷達</b><small>博物館・美術館・表演與自然探索</small></span></a>
       <nav aria-label="主要導覽"><a href={appUrl('#explore-title')}>搜尋特展</a><a href={appUrl('explore/ocean/')} aria-current={ocean ? 'page' : undefined}>深海探勘</a><a href={appUrl('explore/fossils/')} aria-current={kind === 'fossils' ? 'page' : undefined}>化石探勘</a><a href={appUrl('explore/collections/')} aria-current={collections ? 'page' : undefined}>館藏圖鑑</a><a href={appUrl('#guides')}>館舍介紹</a></nav>
-      <span className="header-edition">FIELD JOURNAL <i>{collections ? 'COLLECTIONS' : ocean ? 'OCEAN' : 'FOSSILS'}</i></span>
+      <a className="lang-switch" href={`${appUrl(`en/explore/${kind}/`)}${collections ? location.search : ''}`} lang="en" hrefLang="en">EN</a>
     </div></header>
     <main id="theme-main">
       <div className="theme-breadcrumb" aria-label="目前位置"><a href={appUrl()}>展館雷達首頁</a><span aria-hidden="true">/</span><strong>{collections ? '館藏與展品圖鑑' : ocean ? '深海探勘' : '化石探勘'}</strong></div>

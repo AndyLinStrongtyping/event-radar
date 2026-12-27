@@ -72,6 +72,13 @@ const files = {
   '/assets/ntmofa-building-commons.jpg': ['assets/ntmofa-building-commons.jpg', 'image/jpeg'],
   '/assets/ntt-building-commons.jpg': ['assets/ntt-building-commons.jpg', 'image/jpeg'],
 };
+for (const name of ['trip.js', 'visit-plan.js']) files[`/${name}`] = [name, 'text/javascript; charset=utf-8'];
+files['/trip.css'] = ['trip.css', 'text/css; charset=utf-8'];
+for (const name of ['travel.json', 'hostels.json']) files[`/${name}`] = [`../data/${name}`, 'application/json; charset=utf-8'];
+for (const path of Object.keys(files)) {
+  if (path.startsWith('/guides/')) files[`/en${path}`] = [`en${path}`, 'text/html; charset=utf-8'];
+  else if (path === '/' || path.startsWith('/explore/')) files[`/en${path}`] = [`react-build/en${path}index.html`, 'text/html; charset=utf-8'];
+}
 const museums = [
   { id: 'chimei', name: '奇美博物館', city: '臺南市', homepageUrl: 'https://www.chimeimuseum.org/', sourceStatus: 'curated' },
   { id: 'nmns', name: '國立自然科學博物館', city: '臺中市', homepageUrl: 'https://www.nmns.edu.tw/', sourceStatus: 'open_data' },
@@ -87,7 +94,7 @@ const museums = [
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url || '/', 'http://localhost');
-    if (['/explore/ocean', '/explore/fossils', '/explore/collections'].includes(url.pathname)) {
+    if (/^(?:\/en)?\/explore\/(?:ocean|fossils|collections)$/.test(url.pathname) || url.pathname === '/en') {
       response.writeHead(308, { location: `${url.pathname}/${url.search}` });
       response.end();
       return;

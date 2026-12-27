@@ -98,6 +98,9 @@ const staticFiles = new Map<string, [string, string]>([
   ['/chimei-activities.json', ['../data/chimei-activities.json', 'application/json; charset=utf-8']],
   ['/styles.css', ['../web/styles.css', 'text/css; charset=utf-8']],
   ['/app.js', ['../web/app.js', 'text/javascript; charset=utf-8']],
+  ...['trip.js', 'visit-plan.js'].map((name): [string, [string, string]] => [`/${name}`, [`../web/${name}`, 'text/javascript; charset=utf-8']]),
+  ['/trip.css', ['../web/trip.css', 'text/css; charset=utf-8']],
+  ...['travel.json', 'hostels.json'].map((name): [string, [string, string]] => [`/${name}`, [`../data/${name}`, 'application/json; charset=utf-8']]),
   ['/transport.js', ['../web/transport.js', 'text/javascript; charset=utf-8']],
   ['/back-to-top.js', ['../web/back-to-top.js', 'text/javascript; charset=utf-8']],
   ['/assets/hero-ruins.png', ['../web/assets/hero-ruins.png', 'image/png']],
@@ -133,7 +136,18 @@ const staticFiles = new Map<string, [string, string]>([
   ['/assets/ntmofa-building-commons.jpg', ['../web/assets/ntmofa-building-commons.jpg', 'image/jpeg']],
   ['/assets/ntt-building-commons.jpg', ['../web/assets/ntt-building-commons.jpg', 'image/jpeg']],
 ]);
-const indexablePaths = ['/', '/explore/ocean/', '/explore/fossils/', '/explore/collections/', ...[...staticFiles.keys()].filter((path) => path.startsWith('/guides/'))];
+const themePaths = ['/explore/ocean/', '/explore/fossils/', '/explore/collections/'];
+const chinesePaths = ['/', ...themePaths, ...[...staticFiles.keys()].filter((path) => path.startsWith('/guides/'))];
+// Every public Chinese page has an English counterpart at the same path below /en/.
+for (const path of chinesePaths) {
+  staticFiles.set(`/en${path}`, [path.startsWith('/guides/') ? `../web/en${path}` : `../web/react-build/en${path}index.html`, 'text/html; charset=utf-8']);
+}
+const indexablePaths = [...chinesePaths, ...chinesePaths.map((path) => `/en${path}`)];
+function alternateLinks(path: string, origin: string) {
+  const chinese = path.startsWith('/en/') ? path.slice(3) : path;
+  if (!chinesePaths.includes(chinese)) return '';
+  return `<link rel="alternate" hreflang="zh-Hant" href="${origin}${chinese}"><link rel="alternate" hreflang="en" href="${origin}/en${chinese}"><link rel="alternate" hreflang="x-default" href="${origin}/en${chinese}">`;
+}
 
 const server = createServer(async (request, response) => {
   try {
@@ -153,7 +167,7 @@ const server = createServer(async (request, response) => {
     if ([url.pathname, ...url.searchParams.values()].some((value) => value.includes('\0') || /%00/.test(value))) {
       throw new Error('參數無效');
     }
-    if (['/explore/ocean', '/explore/fossils', '/explore/collections'].includes(url.pathname)) {
+    if (url.pathname === '/en' || themePaths.includes(`${url.pathname.replace(/^\/en(?=\/)/, '')}/`)) {
       response.writeHead(308, { location: `${url.pathname}/${url.search}` });
       response.end();
       return;
@@ -189,7 +203,7 @@ const server = createServer(async (request, response) => {
       response.writeHead(200, { 'content-type': asset[1] });
       if (publicBaseUrl && asset[1].startsWith('text/html')) {
         
-const canonical = `<link rel="canonical" href="${publicBaseUrl.origin}${url.pathname}">`;
+const canonical = `<link rel="canonical" href="${publicBaseUrl.origin}${url.pathname}">${alternateLinks(url.pathname, publicBaseUrl.origin)}`;
 
 const ga4Tag = `
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HMD9YGX1X3"></script>
