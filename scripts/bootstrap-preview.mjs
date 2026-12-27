@@ -24,7 +24,11 @@ try {
       if (result.status !== 0) process.stderr.write(`${source} 未成功，嘗試下一來源。\n`);
       if (await publicUpcomingCount() > 0) break;
     }
-    if (await publicUpcomingCount() === 0) {
+    const imported = await pool.query('SELECT EXISTS (SELECT 1 FROM exhibitions WHERE NOT is_sample) AS any');
+    if (await publicUpcomingCount() === 0 && imported.rows[0].any) {
+      // An established site must stay deployable, or an urgent fix could not ship while sources are down.
+      process.stderr.write('警告：目前沒有未結束的展覽，來源也未提供新資料；仍繼續部署。\n');
+    } else if (await publicUpcomingCount() === 0) {
       throw new Error('官方來源未匯入可展示的限期展，拒絕發布空白預覽站');
     }
   }

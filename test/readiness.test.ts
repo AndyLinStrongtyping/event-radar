@@ -32,6 +32,11 @@ test('資料庫中斷時公開服務仍啟動：存活探測與導覽可用，�
     assert.equal(await status('/live'), 200);
     assert.equal(await status('/guides/ntmofa.html'), 200);
     assert.equal(await status('/health'), 503);
+    for (const path of ['/exhibitions?q=%00', '/exhibitions?asOf=0000-01-01']) assert.equal(await status(path), 400, path);
+    assert.equal(await status(`/exhibitions/${'-'.repeat(36)}`), 404);
+    const head = await fetch(`http://127.0.0.1:${port}/`, { method: 'HEAD' });
+    assert.notEqual(head.status, 405);
+    assert.equal(head.headers.get('x-content-type-options'), 'nosniff');
     const search = await fetch(`http://127.0.0.1:${port}/exhibitions`);
     assert.equal(search.status, 503);
     assert.equal(search.headers.get('retry-after'), '60');

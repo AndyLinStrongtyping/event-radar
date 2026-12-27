@@ -24,7 +24,7 @@ function json(response: ServerResponse, status: number, body: unknown): void {
 function date(value: string | null, name: string): string | null {
   if (value === null) return null;
   const parsed = new Date(`${value}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '0001' || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
     throw new Error(`${name} 必須是有效的 YYYY-MM-DD`);
   }
   return value;
@@ -141,11 +141,18 @@ const server = createServer(async (request, response) => {
     // Allow the GitHub Pages application shell (and other public clients) to read it.
     response.setHeader('access-control-allow-origin', '*');
     if (!publicBaseUrl) response.setHeader('x-robots-tag', 'noindex');
-    if (request.method !== 'GET') {
-      json(response, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: '只支援 GET' } });
+    response.setHeader('x-content-type-options', 'nosniff');
+    response.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+    response.setHeader('content-security-policy', "frame-ancestors 'self'");
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      json(response, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: '只支援 GET 與 HEAD' } });
       return;
     }
-    const url = new URL(request.url ?? '/', 'http://localhost');
+    // Origin-form only: "//" would otherwise be read as a host name.
+    const url = new URL(`http://localhost${(request.url ?? '/').startsWith('/') ? request.url : '/'}`);
+    if ([url.pathname, ...url.searchParams.values()].some((value) => value.includes('\0') || /%00/.test(value))) {
+      throw new Error('參數無效');
+    }
     if (['/explore/ocean', '/explore/fossils', '/explore/collections'].includes(url.pathname)) {
       response.writeHead(308, { location: `${url.pathname}/${url.search}` });
       response.end();
@@ -384,7 +391,7 @@ response.end(
         total: total.rows[0].total, limit, offset });
       return;
     }
-    const match = url.pathname.match(/^\/exhibitions\/([0-9a-f-]{36})$/i);
+    const match = url.pathname.match(/^\/exhibitions\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i);
     if (match) {
       const includeSample = url.searchParams.get('includeSample') === 'true';
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric',
@@ -397,7 +404,7 @@ response.end(
       } else json(response, 200, withSearchStatus(result.rows[0], asOf));
       return;
     }
-    const changesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f-]{36})\/changes$/i);
+    const changesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/changes$/i);
     if (changesMatch) {
       const includeSample = url.searchParams.get('includeSample') === 'true';
       const exhibition = await pool.query('SELECT 1 FROM exhibitions WHERE id=$1 AND visible AND ($2::boolean OR NOT is_sample)',
@@ -412,7 +419,7 @@ response.end(
       json(response, 200, { items: changes.rows });
       return;
     }
-    const artChangesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f-]{36})\/art-changes$/i);
+    const artChangesMatch = url.pathname.match(/^\/exhibitions\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/art-changes$/i);
     if (artChangesMatch) {
       const includeSample = url.searchParams.get('includeSample') === 'true';
       const exhibition = await pool.query('SELECT 1 FROM exhibitions WHERE id=$1 AND visible AND ($2::boolean OR NOT is_sample)',

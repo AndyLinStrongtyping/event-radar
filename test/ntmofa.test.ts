@@ -35,13 +35,16 @@ test('國美館詳情標題不合或失聯時逐筆待審，不猜測展覽', as
     if (url.includes('60123')) throw new Error('detail unavailable');
     return '<div class="programDetailGroup"><div class="title_01">不同標題</div></div>';
   }).catch((error) => error);
-  assert.match(String(result), /沒有可驗證/);
+  assert.match(String(result), /SOURCE_PERMANENT.*detail unavailable/);
 });
 
 test('國美館空清單或重複來源 ID 整批停止', async () => {
   await assert.rejects(classifyNtmofaPages(['', ''], async () => detail), /格式變更/);
   await assert.rejects(classifyNtmofaPages([card('60146', educationTitle, 'B1')
-    + card('60146', educationTitle, 'B1'), ''], async () => detail), /ID 重複/);
+    + card('60146', educationTitle, 'B2'), ''], async () => detail), /ID 重複/);
+  const repeated = card('60146', educationTitle, 'B1 教育展示空間');
+  assert.equal((await classifyNtmofaPages([repeated, repeated], async () => detail)).rows.length, 1,
+    '同一展覽同時在當期與預告頁時只收一次');
 });
 
 test('國美館單筆詳情失聯與內容驗證失敗分流，避免連線故障使舊展下架', async () => {
@@ -100,4 +103,41 @@ test('詳情展期超出清單時待審，不自行選一個', async () => {
   assert.equal(result.rows.length, 1);
   assert.equal(result.records[0].status, 'review');
   assert.match(result.records[0].reason!, /待人工核對/);
+});
+
+test('他館展區即使編號相同也不收', async () => {
+  for (const [venue, place] of [['', '高雄市立美術館 101展覽室'], ['高雄市立美術館', '高雄市立美術館 101展覽室'],
+    ['臺南市美術館', '臺南市美術館、102'], ['102展覽室', '高雄市立美術館 102展覽室']]) {
+    const cardVenue = venue ? `<p class="activity-season">地點：${venue}</p>` : '';
+    await assert.rejects(classifyNtmofaPages([biennialCard(cardVenue), ''], async () => biennialDetail(place)),
+      /沒有可驗證/, `${venue}｜${place}`);
+  }
+});
+
+test('展期常見寫法可辨識；看不懂或結束日不同時保留舊資料待審', async () => {
+  const education = card('60146', educationTitle, 'B1 教育展示空間');
+  const read = (period: string) => classifyNtmofaPages([biennialCard() + education, ''],
+    async (url) => url.includes('60163') ? biennialDetail('102、202', period) : detail);
+  for (const period of ['2026.11.07（六）-2027.02.28（日）', '2026年11月7日至2027年2月28日', '2026.11.07-02.28']) {
+    assert.equal((await read(period)).rows[0].startDate, '2026-11-07', period);
+  }
+  for (const period of ['即日起至二月底', '2026.11.07-2027.03.01']) {
+    const result = await read(period);
+    assert.equal(result.rows.length, 1);
+    assert.equal(result.records[0].status, 'review');
+    assert.equal(result.records[0].preserveExisting, true, '日期小差異不能讓已公開展覽下架');
+  }
+});
+
+test('詳情頁全數暫時失敗時可重試；403 不重試並保留原因', async () => {
+  const pages = [biennialCard(), ''];
+  const fail = (message: string) => classifyNtmofaPages(pages, async () => { throw new Error(message); });
+  await assert.rejects(fail('來源回應 HTTP 503: x'), /SOURCE_TRANSIENT.*HTTP 503/);
+  await assert.rejects(fail('來源回應 HTTP 403: x'), /SOURCE_PERMANENT.*HTTP 403/);
+});
+
+test('人名遇換行或相鄰欄位時不截斷也不混入', async () => {
+  const people = (body: string) => classifyNtmofaPages([biennialCard(), ''], async () => biennialDetail('102') + body);
+  assert.deepEqual((await people('<p>參展藝術家：甲、\n乙、丙</p>')).rows[0].art.artistNames, ['甲', '乙', '丙']);
+  assert.deepEqual((await people('<span>參展藝術家：丁</span><span>主辦單位：某館</span>')).rows[0].art.artistNames, ['丁']);
 });

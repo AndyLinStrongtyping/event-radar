@@ -39,7 +39,11 @@ async function fetchSource(url: string, host: string): Promise<string> {
   if (!response.ok) throw new Error(`來源回應 HTTP ${response.status}: ${url}`);
   if (new URL(response.url).hostname !== host) throw new Error('來源重新導向到非官方網域');
   if (Number(response.headers.get('content-length')) > 10_000_000) throw new Error('來源回應過大');
-  const bytes = await response.arrayBuffer();
+  let bytes: ArrayBuffer;
+  try { bytes = await response.arrayBuffer(); }
+  catch (error) {
+    throw new Error(`來源連線失敗 (${host}; ${error instanceof Error && error.name === 'TimeoutError' ? 'TIMEOUT' : 'BODY_INTERRUPTED'})`);
+  }
   if (bytes.byteLength > 10_000_000) throw new Error('來源回應過大');
   return new TextDecoder().decode(bytes);
 }
